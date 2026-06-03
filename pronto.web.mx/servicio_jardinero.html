@@ -1,0 +1,2644 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRONTO — Servicios del hogar con pago protegido</title>
+  <meta name="description" content="Poda de pasto, mantenimiento de jardines y plantas en CDMX. Jardineros verificados a domicilio con pago en custodia." />
+
+  <!-- Fuentes: Anybody (display bold) + Plus Jakarta Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anybody:ital,wght@0,400;0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Phosphor Icons — Light weight -->
+  <!-- Phosphor Icons Webfont CDN -->
+  <link rel="stylesheet" type="text/css" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+  <link rel="stylesheet" type="text/css" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/thin/style.css" />
+  <link rel="stylesheet" type="text/css" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css" />
+  <link rel="stylesheet" type="text/css" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+  <link rel="stylesheet" type="text/css" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+  <link rel="stylesheet" type="text/css" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css" />
+
+  <style>
+    /* ─── TOKENS ─────────────────────────────────── */
+    :root {
+      --bg:          #F4F2EE;          /* fondo slate frío ligeramente cálido */
+      --surface:     #FFFFFF;
+      --surface-2:   #EDEBE6;
+      --rust:        #C8462B;          /* terracota vibrante — único acento */
+      --rust-dim:    rgba(200,70,43,.12);
+      --rust-glow:   rgba(200,70,43,.18);
+      --ink:         #1C1917;          /* slate casi-negro */
+      --ink-60:      rgba(28,25,23,.60);
+      --ink-20:      rgba(28,25,23,.10);
+      --hair:        rgba(28,25,23,.08);
+      --spring:      cubic-bezier(0.32,0.72,0,1);
+      --fast:        480ms;
+      --slow:        700ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      /* Film grain noise overlay — fixed, never scrolls */
+    }
+
+    /* grain overlay */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      z-index: 999;
+      pointer-events: none;
+      opacity: .022;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* ─── SCROLL REVEAL ─────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity var(--slow) var(--spring),
+                  transform var(--slow) var(--spring);
+    }
+    .reveal.in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 80ms; }
+    .reveal-delay-2 { transition-delay: 160ms; }
+    .reveal-delay-3 { transition-delay: 240ms; }
+    .reveal-delay-4 { transition-delay: 320ms; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity:1; transform:none; transition:none; }
+    }
+
+    /* ─── TYPOGRAPHY ─────────────────────────────── */
+    .display {
+      font-family: 'Anybody', sans-serif;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.0;
+    }
+    .display-italic {
+      font-family: 'Anybody', sans-serif;
+      font-style: italic;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--rust);
+    }
+
+    /* ─── LAYOUT WRAPPER ──────────────────────────── */
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+    @media (max-width: 768px) { .wrap { padding: 0 20px; } }
+
+    /* ─── FLOATING NAV (Pill Island) ─────────────── */
+    nav {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      gap: 0;
+      background: rgba(244,242,238,.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--hair);
+      border-radius: 100px;
+      padding: 8px 8px 8px 24px;
+      width: max-content;
+      max-width: calc(100vw - 40px);
+      box-shadow: 0 2px 12px rgba(28,25,23,.07);
+    }
+    .nav-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      margin-right: 32px;
+    }
+    .nav-logo img {
+      width: 32px; height: 32px;
+      object-fit: contain;
+      display: block;
+    }
+    .nav-logo-wordmark {
+      font-family: 'Anybody', sans-serif;
+      font-weight: 900;
+      font-size: 17px;
+      letter-spacing: -.02em;
+      color: var(--ink);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+    }
+    .nav-links li {
+      display: flex;
+      align-items: center;
+    }
+    .nav-links a {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-60);
+      text-decoration: none;
+      transition: color var(--fast) var(--spring);
+      white-space: nowrap;
+    }
+    .nav-links a:hover { color: var(--rust); }
+    @media (max-width: 768px) { .nav-links { display: none; } }
+
+    /* Legal dropdown */
+    .nav-dropdown {
+      position: relative;
+    }
+    .nav-dropdown > a {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .nav-dropdown i {
+      transition: transform 300ms var(--spring);
+    }
+    .nav-dropdown:hover i {
+      transform: rotate(180deg);
+    }
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 12px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface);
+      border: 1px solid var(--hair);
+      border-radius: 14px;
+      padding: 8px;
+      min-width: 200px;
+      box-shadow: 0 8px 24px rgba(28,25,23,.10);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(-6px);
+      transition: opacity 300ms var(--spring), transform 300ms var(--spring);
+      z-index: 300;
+    }
+    /* Hover Bridge to prevent premature closing */
+    .dropdown-menu::before {
+      content: '';
+      position: absolute;
+      top: -16px; left: 0; right: 0;
+      height: 16px;
+      background: transparent;
+    }
+    .nav-dropdown:hover .dropdown-menu {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateX(-50%) translateY(0);
+    }
+    .dropdown-menu a {
+      display: block;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-60) !important;
+      text-decoration: none;
+      border-radius: 8px;
+      transition: background 200ms, color 200ms;
+      white-space: nowrap;
+    }
+    .dropdown-menu a:hover {
+      background: var(--bg);
+      color: var(--rust) !important;
+    }
+
+    /* Button-in-Button pill CTA */
+    .cta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--rust);
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .01em;
+      padding: 10px 10px 10px 20px;
+      border-radius: 100px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 4px 14px var(--rust-glow);
+      transition: background var(--fast) var(--spring),
+                  transform var(--fast) var(--spring),
+                  box-shadow var(--fast) var(--spring);
+      will-change: transform;
+    }
+    .cta-pill .icon-circle {
+      width: 30px; height: 30px;
+      background: rgba(255,255,255,.22);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: transform var(--fast) var(--spring);
+    }
+    .cta-pill:hover { background: #a83422; box-shadow: 0 6px 20px var(--rust-glow); }
+    .cta-pill:hover .icon-circle { transform: translate(2px,-1px) scale(1.08); }
+    .cta-pill:active { transform: scale(.97); }
+
+    .cta-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 14px 22px;
+      border-radius: 100px;
+      border: 1px solid var(--ink-20);
+      transition: background var(--fast) var(--spring), border-color var(--fast) var(--spring);
+    }
+    .cta-ghost:hover { background: var(--surface-2); border-color: var(--ink-20); }
+
+    /* ─── HERO ───────────────────────────────────── */
+    .hero {
+      min-height: 100dvh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+      padding-top: 110px;
+      padding-bottom: 80px;
+    }
+    @media (max-width: 1024px) {
+      .hero { grid-template-columns: 1fr; padding-top: 100px; }
+      .hero-visual { display: none; }
+    }
+
+    .hero-h1 {
+      font-size: clamp(52px, 6vw, 80px);
+      margin: 20px 0 28px;
+      color: var(--ink);
+    }
+    .hero-h1 em {
+      color: var(--rust);
+      font-style: italic;
+    }
+    .hero-sub {
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--ink-60);
+      max-width: 52ch;
+      margin-bottom: 40px;
+    }
+    .hero-ctas { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+
+    /* Hero Visual Team & Z-Axis Cards */
+    .hero-visual {
+      position: relative;
+      height: 520px;
+    }
+    .hero-team-wrapper {
+      position: absolute;
+      top: 5%;
+      left: 5%;
+      width: 90%;
+      height: 90%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+      z-index: 12;
+      transition: transform var(--slow) var(--spring);
+    }
+    .hero-team-img {
+      width: 100%;
+      max-width: 410px;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 25px 35px rgba(28,25,23,0.18));
+      animation: heroFloat 6s ease-in-out infinite;
+    }
+    @keyframes heroFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(0.5deg); }
+    }
+    .z-card {
+      position: absolute;
+      background: var(--surface);
+      border-radius: 24px;
+      box-shadow: 0 12px 40px rgba(28,25,23,.10);
+      border: 1px solid var(--hair);
+      transition: transform var(--slow) var(--spring);
+      z-index: 10;
+    }
+    .z-card:hover { transform: translateY(-6px) !important; }
+
+    /* Card 1 — Provider badge */
+    .z-card-1 {
+      top: 95px; left: -75px;
+      width: 240px;
+      padding: 20px;
+      transform: rotate(-2.5deg);
+    }
+    /* Card 2 — Service summary */
+    .z-card-2 {
+      top: 30px; right: 90px;
+      width: 190px;
+      padding: 18px;
+      transform: rotate(2deg);
+    }
+    /* Card 3 — +15 categories */
+    .z-card-3 {
+      bottom: 80px; left: -85px;
+      width: 180px;
+      transform: rotate(-1.5deg);
+    }
+    /* Card 4 — Rating chip */
+    .z-card-4 {
+      bottom: 50px; right: -5px;
+      width: 160px;
+      padding: 16px;
+      transform: rotate(1.5deg);
+    }
+    /* Card 5 — PRO Badge */
+    .z-card-5 {
+      top: 250px; right: -65px;
+      width: 210px;
+      transform: rotate(-2deg);
+    }
+
+    .provider-row { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: var(--rust-dim);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--rust);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .badge-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      background: var(--rust-dim);
+      color: var(--rust);
+      padding: 4px 10px;
+      border-radius: 100px;
+    }
+    .metric-big {
+      font-family: 'Anybody', sans-serif;
+      font-weight: 900;
+      font-size: 44px;
+      line-height: 1;
+      color: var(--ink);
+      letter-spacing: -.03em;
+    }
+    .metric-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-60);
+      margin-top: 4px;
+    }
+    .metrics-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+      margin-right: 6px;
+    }
+    .card-note {
+      font-size: 11px;
+      color: var(--ink-60);
+      line-height: 1.5;
+      margin-top: 10px;
+    }
+
+    /* ─── DOUBLE-BEZEL WRAPPER ──────────────────── */
+    .bezel-outer {
+      background: rgba(28,25,23,.03);
+      border: 1px solid var(--hair);
+      border-radius: 32px;
+      padding: 8px;
+    }
+    .bezel-inner {
+      background: var(--surface);
+      border: 1px solid var(--hair);
+      border-radius: 24px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+      overflow: hidden;
+    }
+
+    /* ─── MARQUEE strip ──────────────────────────── */
+    .marquee-section {
+      overflow: hidden;
+      padding: 24px 0;
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      background: var(--surface);
+    }
+    .marquee-track {
+      display: flex;
+      gap: 48px;
+      white-space: nowrap;
+      animation: marquee 28s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .marquee-track { animation: none; }
+    }
+    .marquee-item {
+      font-family: 'Anybody', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--ink-60);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+    .marquee-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--rust); }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ─── SECTION WRAPPER ────────────────────────── */
+    .section { padding: 120px 0; }
+    .section-sm { padding: 80px 0; }
+
+    /* ─── SERVICES ACCORDION ────────────────────── */
+    .services-wrap {
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 64px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) { .services-wrap { grid-template-columns: 1fr; } }
+
+    .accordion-list { display: flex; flex-direction: column; gap: 12px; }
+    .acc-item {
+      border-radius: 20px;
+      border: 1px solid var(--hair);
+      background: var(--surface);
+      overflow: hidden;
+      transition: border-color var(--fast) var(--spring),
+                  box-shadow var(--fast) var(--spring);
+    }
+    .acc-item.open {
+      border-color: rgba(200,70,43,.25);
+      box-shadow: 0 8px 24px rgba(200,70,43,.06);
+    }
+    .acc-trigger {
+      width: 100%;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+    }
+    .acc-trigger-label {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .acc-trigger-sub {
+      font-size: 12px;
+      color: var(--ink-60);
+      margin-top: 2px;
+    }
+    .acc-chevron {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--rust);
+      flex-shrink: 0;
+      transition: transform var(--fast) var(--spring), background var(--fast) var(--spring);
+    }
+    .acc-item.open .acc-chevron {
+      transform: rotate(180deg);
+      background: var(--rust-dim);
+    }
+    .acc-body {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 500ms var(--spring), opacity 400ms var(--spring), padding 400ms var(--spring);
+      padding: 0 24px;
+    }
+    .acc-item.open .acc-body {
+      max-height: 600px;
+      opacity: 1;
+      padding-bottom: 24px;
+    }
+    .svc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+    .svc-chip {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid transparent;
+      text-decoration: none;
+      color: var(--ink);
+      transition: background var(--fast) var(--spring), border-color var(--fast) var(--spring), transform var(--fast) var(--spring);
+    }
+    .svc-chip:hover {
+      background: var(--surface);
+      border-color: rgba(200,70,43,.2);
+      transform: translateY(-1px);
+    }
+    .svc-chip-icon {
+      width: 32px; height: 32px;
+      background: var(--surface);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--rust);
+      flex-shrink: 0;
+      font-size: 16px;
+      overflow: hidden;
+    }
+    .svc-chip-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .svc-chip > div:last-child {
+      min-width: 0;
+      flex: 1;
+    }
+    .svc-chip-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+    .svc-chip-price {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--rust);
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: inherit;
+    }
+
+    /* Right panel: live preview updates */
+    .services-preview {
+      position: sticky;
+      top: 100px;
+    }
+    .preview-inner {
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 32px;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all var(--fast) var(--spring);
+    }
+    .preview-icon-lg {
+      width: 64px; height: 64px;
+      border-radius: 20px;
+      background: var(--rust-dim);
+      color: var(--rust);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px;
+      margin-bottom: 20px;
+    }
+    .preview-h { font-family: 'Anybody', sans-serif; font-size: 26px; font-weight: 900; line-height: 1.1; color: var(--ink); margin-bottom: 10px; }
+    .preview-p { font-size: 14px; line-height: 1.7; color: var(--ink-60); }
+    .preview-img-container {
+      height: 160px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 16px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .preview-img {
+      max-height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 15px 25px rgba(28,25,23,0.12));
+      animation: previewFloat 5s ease-in-out infinite;
+    }
+    @keyframes previewFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(-1deg); }
+    }
+    .preview-stat-row {
+      display: flex;
+      gap: 24px;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--hair);
+    }
+    .preview-stat-n { font-family: 'Anybody', sans-serif; font-size: 28px; font-weight: 900; color: var(--ink); }
+    .preview-stat-l { font-size: 11px; color: var(--ink-60); font-weight: 600; margin-top: 2px; }
+
+    /* ─── TRUST TABS ─────────────────────────────── */
+    .trust-layout {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 80px;
+      align-items: center;
+    }
+    @media (max-width: 1024px) { .trust-layout { grid-template-columns: 1fr; gap: 48px; } }
+
+    .tab-stack { display: flex; flex-direction: column; gap: 10px; }
+    .tab-btn {
+      display: flex;
+      gap: 16px;
+      padding: 22px 24px;
+      border-radius: 20px;
+      border: 1px solid transparent;
+      background: none;
+      cursor: pointer;
+      text-align: left;
+      align-items: flex-start;
+      transition: background var(--fast) var(--spring), border-color var(--fast) var(--spring), box-shadow var(--fast) var(--spring);
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      border-color: rgba(200,70,43,.2);
+      box-shadow: 0 6px 20px rgba(28,25,23,.05);
+    }
+    .tab-btn-icon {
+      width: 44px; height: 44px;
+      border-radius: 13px;
+      background: var(--rust-dim);
+      color: var(--rust);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      transition: background var(--fast) var(--spring);
+    }
+    .tab-btn.active .tab-btn-icon { background: var(--rust); color: #fff; }
+    .tab-btn-h { font-size: 15px; font-weight: 700; color: var(--ink); }
+    .tab-btn-p {
+      font-size: 13px; color: var(--ink-60); margin-top: 6px; line-height: 1.6;
+      max-height: 0; overflow: hidden; opacity: 0;
+      transition: max-height 400ms var(--spring), opacity 300ms var(--spring), margin-top 300ms var(--spring);
+    }
+    .tab-btn.active .tab-btn-p { max-height: 100px; opacity: 1; margin-top: 8px; }
+
+    /* Phone mockup double-bezel */
+    .phone-bezel-out {
+      background: rgba(28,25,23,.04);
+      border: 1px solid var(--hair);
+      border-radius: 40px;
+      padding: 10px;
+    }
+    .phone-bezel-in {
+      background: var(--surface);
+      border: 1px solid var(--hair);
+      border-radius: 30px;
+      aspect-ratio: 4 / 5.5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .phone-skin {
+      width: 200px;
+      height: 360px;
+      background: var(--ink);
+      border-radius: 30px;
+      padding: 22px 16px;
+      box-shadow: 0 20px 60px rgba(28,25,23,.25);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transform: rotate(-2deg);
+      transition: transform var(--slow) var(--spring);
+    }
+    .phone-bezel-in:hover .phone-skin { transform: rotate(0deg) translateY(-4px); }
+    .phone-bar {
+      height: 3px;
+      border-radius: 2px;
+      background: rgba(255,255,255,.08);
+    }
+    .phone-bar.rust { background: var(--rust); width: 60%; }
+    .phone-screen-title {
+      font-family: 'Anybody', sans-serif;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--rust);
+    }
+    .phone-screen-body {
+      font-size: 10px;
+      color: rgba(255,255,255,.55);
+      line-height: 1.6;
+      flex: 1;
+    }
+    .phone-btn-sim {
+      background: var(--rust);
+      border-radius: 100px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: .05em;
+    }
+    /* ─── STEPS (How it works) ───────────────────── */
+    .steps-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 64px;
+      align-items: start;
+    }
+    .steps-left-panel {
+      position: sticky;
+      top: 120px;
+    }
+    .steps-illustration-container {
+      margin-top: 32px;
+      background: var(--surface-2);
+      border-radius: 28px;
+      padding: 40px;
+      border: 1px solid var(--hair);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+    }
+    .steps-illustration {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 20px 30px rgba(28,25,23,0.12));
+      animation: stepFloat 6s ease-in-out infinite;
+    }
+    @keyframes stepFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(1deg); }
+    }
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .step-card {
+      padding: 32px 28px;
+      border-radius: 24px;
+      background: var(--surface);
+      border: 1px solid var(--hair);
+      transition: transform var(--fast) var(--spring), box-shadow var(--fast) var(--spring);
+      position: relative;
+      overflow: hidden;
+    }
+    .step-card::before {
+      content: attr(data-n);
+      position: absolute;
+      top: -10px; right: 16px;
+      font-family: 'Anybody', sans-serif;
+      font-size: 110px;
+      font-weight: 900;
+      color: var(--rust);
+      opacity: 0.15;
+      line-height: 1;
+      pointer-events: none;
+      transition: opacity var(--fast) var(--spring), transform var(--fast) var(--spring);
+    }
+    .step-card:hover::before {
+      opacity: 0.28;
+      transform: scale(1.05);
+    }
+    .step-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(28,25,23,.07); }
+    .step-icon {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      background: var(--rust-dim);
+      color: var(--rust);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      margin-bottom: 20px;
+    }
+    .step-h { font-family: 'Anybody', sans-serif; font-size: 18px; font-weight: 900; margin-bottom: 10px; }
+    .step-p { font-size: 13px; line-height: 1.65; color: var(--ink-60); }
+
+    /* ─── BENTO GRID (Confianza) ─────────────────── */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      grid-auto-rows: 180px;
+      gap: 16px;
+    }
+    @media (max-width: 1024px) {
+      .bento { grid-template-columns: 1fr 1fr; grid-auto-rows: auto; }
+      .bento > * { grid-column: span 1 !important; grid-row: span 1 !important; min-height: 180px; }
+    }
+    @media (max-width: 640px) {
+      .bento { grid-template-columns: 1fr; }
+    }
+
+    .b-cell {
+      border-radius: 24px;
+      padding: 28px;
+      border: 1px solid var(--hair);
+      overflow: hidden;
+      position: relative;
+      transition: transform var(--fast) var(--spring), box-shadow var(--fast) var(--spring);
+    }
+    .b-cell:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(28,25,23,.07); }
+
+    .b-white { background: var(--surface); }
+    .b-rust  { background: var(--rust); color: #fff; }
+    .b-dark  { background: var(--ink); color: #fff; }
+    .b-muted { background: var(--surface-2); }
+
+    /* spans */
+    .col-5  { grid-column: span 5; }
+    .col-7  { grid-column: span 7; }
+    .col-4  { grid-column: span 4; }
+    .col-8  { grid-column: span 8; }
+    .col-3  { grid-column: span 3; }
+    .col-6  { grid-column: span 6; }
+    .row-2  { grid-row: span 2; }
+
+    .b-num {
+      font-family: 'Anybody', sans-serif;
+      font-size: 52px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -.03em;
+    }
+    .b-label { font-size: 12px; font-weight: 600; margin-top: 6px; opacity: .7; }
+    .b-icon-lg { font-size: 40px; margin-bottom: 12px; display: block; }
+    .b-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .b-desc  { font-size: 12px; line-height: 1.6; opacity: .7; }
+    .b-tag {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 100px;
+      border: 1px solid rgba(255,255,255,.2);
+      margin-bottom: 12px;
+    }
+    .b-dark .b-tag { border-color: rgba(255,255,255,.15); color: rgba(255,255,255,.7); }
+
+    /* background watermark in dark cell */
+    .b-cell-watermark {
+      position: absolute;
+      bottom: -20px; right: -10px;
+      font-family: 'Anybody', sans-serif;
+      font-size: 120px;
+      font-weight: 900;
+      color: rgba(255,255,255,.04);
+      pointer-events: none;
+      line-height: 1;
+      letter-spacing: -.04em;
+    }
+    .bento-plumber-img {
+      position: absolute;
+      right: -15px;
+      bottom: -20px;
+      height: 110%;
+      width: auto;
+      object-fit: contain;
+      pointer-events: none;
+      z-index: 1;
+      filter: drop-shadow(0 15px 30px rgba(0,0,0,0.3));
+    }
+    /* star animation in bento cell 2 */
+    @keyframes starEntrance {
+      0% { transform: scale(0); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .bento-stars > * {
+      opacity: 0;
+      transform: scale(0);
+      display: inline-block;
+    }
+    .reveal.in .bento-stars > * {
+      animation: starEntrance 550ms var(--spring) forwards;
+    }
+    .reveal.in .bento-stars > *:nth-child(1) { animation-delay: 150ms; }
+    .reveal.in .bento-stars > *:nth-child(2) { animation-delay: 220ms; }
+    .reveal.in .bento-stars > *:nth-child(3) { animation-delay: 290ms; }
+    .reveal.in .bento-stars > *:nth-child(4) { animation-delay: 360ms; }
+    .reveal.in .bento-stars > *:nth-child(5) { animation-delay: 430ms; }
+
+    /* ─── PROVIDERS SLIDER ───────────────────────── */
+    .providers-slider {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    @media (max-width: 1024px) { .providers-slider { grid-template-columns: 1fr; gap: 40px; } }
+
+    .provider-card {
+      padding: 36px;
+      background: var(--surface);
+      border-radius: 28px;
+      border: 1px solid var(--hair);
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all var(--fast) var(--spring);
+    }
+
+    .prov-avatar-big {
+      width: 64px; height: 64px;
+      border-radius: 18px;
+      background: var(--rust-dim);
+      color: var(--rust);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .prov-avatar-big img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: inherit;
+    }
+    .prov-name { font-family: 'Anybody', sans-serif; font-size: 24px; font-weight: 900; }
+    .prov-trade { font-size: 13px; color: var(--rust); font-weight: 700; margin-top: 2px; }
+    .prov-zone {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; color: var(--ink-60); margin-top: 6px;
+    }
+    .prov-bio { font-size: 14px; line-height: 1.7; color: var(--ink-60); margin-top: 16px; }
+    .prov-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--hair);
+    }
+    .prov-stat-n { font-family: 'Anybody', sans-serif; font-size: 24px; font-weight: 900; color: var(--ink); }
+    .prov-stat-l { font-size: 11px; color: var(--ink-60); font-weight: 600; }
+
+    /* slider controls */
+    .slider-meta {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      min-height: 360px;
+    }
+    .slider-idx {
+      font-family: 'Anybody', sans-serif;
+      font-size: 48px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1;
+    }
+    .slider-total { font-size: 14px; color: var(--ink-60); font-weight: 600; margin-top: 4px; }
+    .slider-controls { display: flex; gap: 12px; margin-top: 24px; }
+    .slider-btn {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      border: 1px solid var(--hair);
+      background: var(--surface);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      color: var(--ink);
+      font-size: 18px;
+      transition: background var(--fast) var(--spring), border-color var(--fast) var(--spring), transform var(--fast) var(--spring);
+    }
+    .slider-btn:hover { background: var(--rust); border-color: var(--rust); color: #fff; transform: scale(1.05); }
+
+    /* ─── CTA BAND ────────────────────────────────── */
+    .cta-band-outer {
+      border-radius: 36px;
+      background: rgba(28,25,23,.03);
+      border: 1px solid var(--hair);
+      padding: 8px;
+    }
+    .cta-band-inner {
+      background: var(--ink);
+      border-radius: 28px;
+      padding: 64px 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 48px;
+      position: relative;
+      overflow: hidden;
+    }
+    @media (max-width: 900px) { .cta-band-inner { flex-direction: column; text-align: center; padding: 48px 32px; } }
+    .cta-band-watermark {
+      position: absolute;
+      right: -40px; bottom: -40px;
+      font-family: 'Anybody', sans-serif;
+      font-size: 200px;
+      font-weight: 900;
+      color: rgba(255,255,255,.03);
+      pointer-events: none;
+      line-height: 1;
+      letter-spacing: -.04em;
+    }
+    .cta-band-h {
+      font-family: 'Anybody', sans-serif;
+      font-size: clamp(28px, 3.5vw, 42px);
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.1;
+      max-width: 480px;
+    }
+    .cta-band-p { font-size: 14px; color: rgba(255,255,255,.6); margin-top: 12px; max-width: 400px; line-height: 1.65; }
+
+    /* white variant cta */
+    .cta-pill-white {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 14px 14px 14px 26px;
+      border-radius: 100px;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(0,0,0,.3);
+      transition: transform var(--fast) var(--spring), box-shadow var(--fast) var(--spring);
+      white-space: nowrap;
+    }
+    .cta-pill-white .icon-circle-dark {
+      width: 32px; height: 32px;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: transform var(--fast) var(--spring);
+    }
+    .cta-pill-white:hover { transform: scale(1.02); }
+    .cta-pill-white:hover .icon-circle-dark { transform: translate(2px, -1px) scale(1.08); }
+
+    /* ─── FOOTER ──────────────────────────────────── */
+    footer {
+      background: var(--ink);
+      color: rgba(255,255,255,.75);
+      padding: 100px 0 56px;
+      position: relative;
+      overflow: hidden;
+    }
+    .footer-watermark {
+      position: absolute;
+      bottom: -5vw; left: -3vw;
+      font-family: 'Anybody', sans-serif;
+      font-size: 22vw;
+      font-weight: 900;
+      color: rgba(255,255,255,.025);
+      pointer-events: none;
+      line-height: .8;
+      text-transform: uppercase;
+      user-select: none;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr;
+      gap: 80px;
+      position: relative;
+      z-index: 1;
+      margin-bottom: 80px;
+    }
+    @media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr; gap: 40px; } }
+    .footer-logo { font-family: 'Anybody', sans-serif; font-weight: 900; font-size: 28px; color: #fff; margin-bottom: 16px; letter-spacing: -.02em; }
+    .footer-desc { font-size: 14px; line-height: 1.8; color: rgba(255,255,255,.55); max-width: 320px; }
+    .footer-col-h { font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.4); margin-bottom: 20px; }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+    .footer-links a {
+      font-size: 14px;
+      font-weight: 600;
+      color: rgba(255,255,255,.65);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: color var(--fast) var(--spring);
+    }
+    .footer-links a:hover { color: var(--rust); }
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 32px;
+      border-top: 1px solid rgba(255,255,255,.06);
+      font-size: 12px;
+      color: rgba(255,255,255,.3);
+      position: relative;
+      z-index: 1;
+    }
+    @media (max-width: 640px) { .footer-bottom { flex-direction: column; gap: 8px; text-align: center; } }
+
+    /* ─── UTILITY ─────────────────────────────────── */
+    .mt-4  { margin-top: 4px;  }
+    .mt-8  { margin-top: 8px;  }
+    .mt-12 { margin-top: 12px; }
+    .mt-16 { margin-top: 16px; }
+    .mt-20 { margin-top: 20px; }
+    .mt-24 { margin-top: 24px; }
+    .mt-32 { margin-top: 32px; }
+    .mb-16 { margin-bottom: 16px; }
+    .flex   { display: flex; }
+    .gap-8  { gap: 8px; }
+    .gap-12 { gap: 12px; }
+    .gap-16 { gap: 16px; }
+    .items-center { align-items: center; }
+    .flex-wrap { flex-wrap: wrap; }
+
+    /* Section divider */
+    .divider { height: 1px; background: var(--hair); margin: 0 32px; }
+
+    /* ─── TESTIMONIALS ───────────────────────────── */
+    .testi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    @media (max-width: 1024px) { .testi-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 640px)  { .testi-grid { grid-template-columns: 1fr; } }
+
+    .testi-card {
+      background: var(--surface);
+      border: 1px solid var(--hair);
+      border-radius: 24px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: transform var(--fast) var(--spring), box-shadow var(--fast) var(--spring);
+    }
+    .testi-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(28,25,23,.07); }
+    .testi-stars { display: flex; gap: 3px; color: var(--rust); font-size: 13px; }
+    .testi-quote {
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--ink);
+      font-style: italic;
+      flex: 1;
+    }
+    .testi-author {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--hair);
+    }
+    .testi-avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--rust-dim);
+      color: var(--rust);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Anybody', sans-serif;
+      font-weight: 900;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .testi-name { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .testi-meta { font-size: 11px; color: var(--ink-60); margin-top: 1px; }
+    .testi-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      background: var(--rust-dim);
+      color: var(--rust);
+      padding: 3px 8px;
+      border-radius: 100px;
+    }
+
+    /* ─── APP STORE BADGES ───────────────────────── */
+    .app-badges {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+    .app-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--ink);
+      border-radius: 12px;
+      padding: 10px 18px;
+      text-decoration: none;
+      transition: transform var(--fast) var(--spring), background var(--fast) var(--spring);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .app-badge:hover { transform: translateY(-2px); background: #2d2320; }
+    .app-badge-icon {
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .app-badge-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .app-badge-text { display: flex; flex-direction: column; }
+    .app-badge-sub { font-size: 9px; color: rgba(255,255,255,.5); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+    .app-badge-name { font-size: 14px; color: #fff; font-weight: 700; letter-spacing: -.01em; }
+
+    @media (max-width: 1024px) {
+      .steps-layout { grid-template-columns: 1fr; gap: 32px; }
+      .steps-left-panel { position: relative; top: 0; }
+      .steps-illustration-container { aspect-ratio: 16 / 10; padding: 24px; max-width: 480px; margin: 24px auto 0; }
+    }
+
+    /* ─── MOBILE RESPONSIVE AUDIT ───────────────── */
+    @media (max-width: 768px) {
+      nav { padding: 8px 8px 8px 16px; }
+      .nav-logo-wordmark { display: none; }
+      .hero { padding-top: 90px; padding-bottom: 60px; min-height: auto; }
+      .hero-h1 { font-size: 42px !important; }
+      .hero-sub { font-size: 15px; }
+      .section { padding: 80px 0; }
+      .section-sm { padding: 60px 0; }
+      .services-wrap { gap: 40px; }
+      .providers-slider { gap: 32px; }
+      .cta-band-inner { padding: 40px 24px !important; }
+      .cta-band-h { font-size: 26px !important; }
+      .footer-grid { gap: 36px; }
+      .bento { grid-auto-rows: auto; }
+    }
+    @media (max-width: 480px) {
+      .wrap { padding: 0 16px; }
+      .hero-ctas { flex-direction: column; align-items: flex-start; }
+      .cta-pill, .cta-ghost { width: 100%; justify-content: center; }
+      .steps-grid { gap: 14px; }
+      .testi-grid { gap: 14px; }
+      .app-badges { flex-direction: column; }
+      .app-badge { width: 100%; }
+      .footer-bottom { flex-direction: column; gap: 8px; text-align: center; font-size: 11px; }
+    }
+
+    /* ─── MODAL DIALOG (Únete como Proveedor) ─────── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(28,25,23,0.4);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 400ms var(--spring);
+      padding: 20px;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .modal-container {
+      background: var(--surface);
+      width: 100%;
+      max-width: 480px;
+      overflow: hidden;
+      transform: scale(0.94) translateY(16px);
+      transition: transform 450ms var(--spring);
+    }
+    .modal-overlay.open .modal-container {
+      transform: scale(1) translateY(0);
+    }
+    .modal-header {
+      padding: 32px 32px 16px;
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 24px; right: 24px;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--hair);
+      background: var(--surface-2);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      color: var(--ink);
+      transition: background var(--fast), transform var(--fast);
+      font-size: 14px;
+    }
+    .modal-close:hover {
+      background: var(--rust-dim);
+      color: var(--rust);
+      transform: scale(1.08);
+    }
+    .modal-body {
+      padding: 0 32px 32px;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-60);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    .form-control-wrapper {
+      position: relative;
+    }
+    .form-control {
+      width: 100%;
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid var(--hair);
+      background: var(--bg);
+      padding: 0 16px 0 40px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      transition: border-color var(--fast) var(--spring), background var(--fast) var(--spring), box-shadow var(--fast) var(--spring);
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--rust);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--rust-glow);
+    }
+    .form-icon {
+      position: absolute;
+      left: 14px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-60);
+      font-size: 16px;
+      pointer-events: none;
+    }
+    select.form-control {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c1917' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-size: 14px;
+    }
+    .promo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--rust);
+      background: var(--rust-dim);
+      padding: 4px 10px;
+      border-radius: 100px;
+      margin-bottom: 12px;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+    .modal-submit {
+      width: 100%;
+      height: 48px;
+      border-radius: 100px;
+      background: var(--rust);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 14px var(--rust-glow);
+      transition: background var(--fast), transform var(--fast), box-shadow var(--fast);
+    }
+    .modal-submit:hover {
+      background: #a83422;
+      box-shadow: 0 6px 18px var(--rust-glow);
+    }
+    .modal-submit:active {
+      transform: scale(0.98);
+    }
+    .success-state {
+      text-align: center;
+      padding: 24px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .success-icon-wrapper {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: rgba(34,197,94,.1);
+      color: #22c55e;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+      margin-bottom: 20px;
+      animation: springIn 500ms var(--spring) forwards;
+    }
+    @keyframes springIn {
+      0% { transform: scale(0.3); opacity: 0; }
+      70% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════
+       FLOATING PILL NAV
+  ══════════════════════════════════════════ -->
+  <nav>
+    <a href="index.html" class="nav-logo">
+      <img src="img/pronto_logo.png" alt="PRONTO" />
+      <span class="nav-logo-wordmark">PRONTO</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html#servicios">Servicios</a></li>
+      <li><a href="index.html#como-funciona">Cómo funciona</a></li>
+      <li><a href="index.html#proveedores">Proveedores</a></li>
+      <li class="nav-dropdown">
+        <a href="#">Legal</a>
+        <div class="dropdown-menu">
+          <a href="terminos.html">Términos y Condiciones</a>
+          <a href="privacidad.html">Aviso de Privacidad</a>
+          <a href="eliminar.html">Eliminar Cuenta</a>
+        </div>
+      </li>
+    </ul>
+    <a href="descargar.html" class="cta-pill" style="margin-left:20px;">
+      <span>Descargar App</span>
+      <div class="icon-circle">
+        <i class="ph-bold ph-arrow-right" style="font-size:14px;"></i>
+      </div>
+    </a>
+  </nav>
+
+  <!-- ═══════════════════════════════════════
+       HERO — Z-AXIS CASCADE
+  ══════════════════════════════════════════ -->
+  <section style="position:relative; overflow:hidden;">
+    <div class="wrap">
+      <div class="hero">
+        <div class="hero-text">
+          <span class="eyebrow reveal">Servicio de Jardinería y Paisajismo · CDMX</span>
+          <h1 class="display hero-h1 reveal reveal-delay-1">
+            Tu hogar,<br>
+            <em>reparado.</em><br>
+            Tu pago,<br>protegido.
+          </h1>
+          <p class="hero-sub reveal reveal-delay-2">
+            Jardineros verificados en CDMX para poda de pasto, árboles, mantenimiento de plantas y diseño de jardines residenciales.
+          </p>
+          <div class="hero-ctas reveal reveal-delay-3">
+            <a href="descargar.html" class="cta-pill">
+              <span>Instalar Aplicación</span>
+              <div class="icon-circle">
+                <i class="ph-bold ph-device-mobile" style="font-size:14px;"></i>
+              </div>
+            </a>
+            <a href="#proveedores" class="cta-ghost trigger-provider-modal" data-specialty="Jardinero">
+              Soy proveedor
+              <i class="ph-bold ph-arrow-right" style="font-size:14px;"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Hero Visual Section with 3D Illustration & Z-Cards -->
+        <div class="hero-visual reveal reveal-delay-2">
+          <!-- Main team image wrapper -->
+          <div class="hero-team-wrapper">
+            <img src="img/img_equipo.png" alt="Equipo de Profesionales PRONTO" class="hero-team-img" />
+          </div>
+
+          <!-- Card 1: Provider Marta Valdés (top-left) -->
+          <div class="z-card z-card-1">
+            <div class="provider-row">
+              <div class="avatar" style="overflow:hidden; border-radius:50%; width:40px; height:40px;">
+                <img src="img/img_jardinera.png" alt="Marta Valdés" style="object-fit:cover; width:100%; height:100%;" />
+              </div>
+              <div>
+                <div style="font-weight:700;font-size:13px;">Marta Valdés</div>
+                <div style="font-size:11px;color:var(--ink-60);">Jardinería y Paisajismo</div>
+              </div>
+            </div>
+            <div class="badge-tag mt-12">
+              <i class="ph-fill ph-shield-check" style="font-size:11px;"></i>
+              Verificado
+            </div>
+            <div class="card-note">Pago custodiado activo. Disponible en 18 min.</div>
+          </div>
+
+          <!-- Card 2: Service summary (top-right) -->
+          <div class="z-card z-card-2" style="text-align:center;">
+            <div class="avatar" style="width: 32px; height: 32px; margin: 0 auto 8px; border-radius: 8px; overflow:hidden;">
+              <img src="img/img_jardinera.png" alt="Jardinero" style="object-fit:cover; width:100%; height:100%;" />
+            </div>
+            <div style="font-family:'Anybody',sans-serif;font-weight:900;font-size:14px;">Jardinero</div>
+            <div style="font-size:11px;color:var(--rust);font-weight:700;margin-top:4px;">Desde $240 MXN</div>
+            <div style="font-size:10px;color:var(--ink-60);margin-top:8px;line-height:1.5;">Respuesta &lt;15 min · Urgente</div>
+          </div>
+
+          <!-- Card 3: +15 Categories (bottom-left) -->
+          <div class="z-card z-card-3" style="text-align:center; padding:18px;">
+            <div style="font-family:'Anybody',sans-serif;font-weight:900;font-size:26px;color:var(--rust);line-height:1;">+15</div>
+            <div style="font-size:11px;font-weight:700;margin-top:4px;color:var(--ink);">Oficios y Categorías</div>
+            <div style="font-size:10px;color:var(--ink-60);margin-top:6px;line-height:1.4;">Plomería, vidrios, climas y más.</div>
+          </div>
+
+          <!-- Card 4: Rating badge (bottom-right) -->
+          <div class="z-card z-card-4" style="text-align:center;">
+            <i class="ph-fill ph-star" style="color:var(--rust); font-size:22px;"></i>
+            <div style="font-family:'Anybody',sans-serif;font-size:28px;font-weight:900;margin-top:4px;">4.9</div>
+            <div style="font-size:10px;color:var(--ink-60);font-weight:600;">58+ servicios</div>
+          </div>
+
+          <!-- Card 5: PRO Badge (middle-right) -->
+          <div class="z-card z-card-5" style="display:flex;align-items:center;gap:10px;padding:12px 16px;">
+            <div style="background:var(--rust-dim);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--rust);flex-shrink:0;">
+              <i class="ph-fill ph-crown" style="font-size:16px;"></i>
+            </div>
+            <div>
+              <div style="font-family:'Anybody',sans-serif;font-weight:900;font-size:12px;letter-spacing:0.02em;color:var(--ink);">
+                PRO
+              </div>
+              <div style="font-size:10px;color:var(--ink-60);margin-top:2px;">Técnicos Certificados</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       MARQUEE STRIP (1 per page)
+  ══════════════════════════════════════════ -->
+  <div class="marquee-section">
+    <div class="marquee-track" aria-hidden="true">
+      <!-- items duplicados para loop continuo -->
+      <script>
+        const items=['Poda de Pasto','Setos','Mantenimiento de Plantas','Abonado','Control de Plagas','Jardines'];
+        const track=document.currentScript.parentElement;
+        const html=items.map(i=>`<span class="marquee-item"><span class="marquee-dot"></span>${i}</span>`).join('');
+        track.innerHTML=html+html; // duplicate for seamless loop
+      </script>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       SERVICES SECTION — Accordion + Live Preview
+  ══════════════════════════════════════════ -->
+  <section class="section" id="servicios">
+    <div class="wrap">
+      <div style="margin-bottom:64px;" class="reveal">
+        <span class="eyebrow">15+ Oficios Disponibles</span>
+        <h2 class="display mt-12" style="font-size:clamp(36px,4vw,52px);max-width:500px;">¿Qué necesitas reparar hoy?</h2>
+        <p style="font-size:16px;color:var(--ink-60);margin-top:16px;max-width:48ch;line-height:1.65;">Selecciona la categoría y encuentra el técnico ideal. Cotización clara antes de pagar.</p>
+      </div>
+
+      <div class="services-wrap">
+        <!-- Accordion left -->
+        <div class="accordion-list">
+          <div class="acc-item open reveal" id="acc-subservicios">
+            <div class="acc-trigger" style="cursor:default; pointer-events:none;">
+              <div>
+                <div class="acc-trigger-label" style="font-family:'Anybody',sans-serif;font-weight:900;font-size:18px;">Especialidades de Jardinero</div>
+                <div class="acc-trigger-sub" style="margin-top:4px;">Servicios locales verificados disponibles hoy</div>
+              </div>
+            </div>
+            <div class="acc-body" style="display:block; padding-top:16px;">
+              <div class="svc-grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px;">
+                
+                <div class="svc-chip">
+                  <div class="svc-chip-icon" style="background:var(--hair); width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--rust);">
+                    <i class="ph-light ph-scissors" style="font-size:16px;"></i>
+                  </div>
+                  <div>
+                    <div class="svc-chip-name" style="font-weight:700; font-size:13.5px; color:var(--ink);">Poda de Pasto</div>
+                    <div class="svc-chip-price" style="font-size:11px; color:var(--rust); font-weight:600; margin-top:2px;">Desde $240</div>
+                  </div>
+                </div>
+    
+
+                <div class="svc-chip">
+                  <div class="svc-chip-icon" style="background:var(--hair); width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--rust);">
+                    <i class="ph-light ph-tree-evergreen" style="font-size:16px;"></i>
+                  </div>
+                  <div>
+                    <div class="svc-chip-name" style="font-weight:700; font-size:13.5px; color:var(--ink);">Poda de Árboles y Setos</div>
+                    <div class="svc-chip-price" style="font-size:11px; color:var(--rust); font-weight:600; margin-top:2px;">Desde $350</div>
+                  </div>
+                </div>
+    
+
+                <div class="svc-chip">
+                  <div class="svc-chip-icon" style="background:var(--hair); width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--rust);">
+                    <i class="ph-light ph-leaf" style="font-size:16px;"></i>
+                  </div>
+                  <div>
+                    <div class="svc-chip-name" style="font-weight:700; font-size:13.5px; color:var(--ink);">Abonado y Fertilización</div>
+                    <div class="svc-chip-price" style="font-size:11px; color:var(--rust); font-weight:600; margin-top:2px;">Desde $280</div>
+                  </div>
+                </div>
+    
+
+                <div class="svc-chip">
+                  <div class="svc-chip-icon" style="background:var(--hair); width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--rust);">
+                    <i class="ph-light ph-bug" style="font-size:16px;"></i>
+                  </div>
+                  <div>
+                    <div class="svc-chip-name" style="font-weight:700; font-size:13.5px; color:var(--ink);">Control de Plagas de Jardín</div>
+                    <div class="svc-chip-price" style="font-size:11px; color:var(--rust); font-weight:600; margin-top:2px;">Desde $300</div>
+                  </div>
+                </div>
+    
+
+                <div class="svc-chip">
+                  <div class="svc-chip-icon" style="background:var(--hair); width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--rust);">
+                    <i class="ph-light ph-trash" style="font-size:16px;"></i>
+                  </div>
+                  <div>
+                    <div class="svc-chip-name" style="font-weight:700; font-size:13.5px; color:var(--ink);">Limpieza de Hojas y Maleza</div>
+                    <div class="svc-chip-price" style="font-size:11px; color:var(--rust); font-weight:600; margin-top:2px;">Desde $200</div>
+                  </div>
+                </div>
+    
+
+                <div class="svc-chip">
+                  <div class="svc-chip-icon" style="background:var(--hair); width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--rust);">
+                    <i class="ph-light ph-palette" style="font-size:16px;"></i>
+                  </div>
+                  <div>
+                    <div class="svc-chip-name" style="font-weight:700; font-size:13.5px; color:var(--ink);">Diseño de Jardineras</div>
+                    <div class="svc-chip-price" style="font-size:11px; color:var(--rust); font-weight:600; margin-top:2px;">Desde $600</div>
+                  </div>
+                </div>
+    
+              </div>
+            </div>
+          </div>
+          
+          <a href="index.html#servicios" style="margin-top: 36px; display:flex; align-items:center; gap:8px; width:fit-content; background:var(--hair); padding:10px 18px; border-radius:12px; text-decoration:none; color:var(--ink); transition: background var(--fast) var(--spring);" onmouseover="this.style.background='var(--surface-2)'" onmouseout="this.style.background='var(--hair)'">
+            <i class="ph-bold ph-arrow-left" style="color:var(--rust); font-size:14px;"></i>
+            <span style="font-size:13px; font-weight:700;">Ver otros oficios de PRONTO</span>
+          </a>
+        </div>
+
+        <!-- Sticky live preview right -->
+        <div class="services-preview reveal">
+          <div class="bezel-outer">
+            <div class="bezel-inner" style="border-radius:24px; padding:28px;">
+              <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+                <div class="preview-icon-lg" style="background:rgba(255,255,255,0.08); width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--rust);"><i class="ph-light ph-shield-check" style="font-size:24px;"></i></div>
+                <div class="preview-h" style="font-family:'Anybody',sans-serif;font-size:20px;font-weight:900;color:var(--ink);">Garantía PRONTO</div>
+              </div>
+              <p class="preview-p" style="font-size:13.5px; line-height:1.7; color:var(--ink-60); margin-bottom:20px;">
+                Cada servicio de <strong>Jardinero</strong> contratado a través de nuestra aplicación móvil cuenta con depósito en custodia tokenizado, resolución de incidencias en 24/7 y cobertura de satisfacción.
+              </p>
+              <div class="preview-img-container" style="height:140px; display:flex; align-items:center; justify-content:center; margin:16px 0; overflow:hidden;">
+                <img src="img/img_jardinera.png" alt="Jardinero Garantía" class="preview-img" style="max-height:100%; max-width:100%; object-fit:contain;" />
+              </div>
+              <div class="preview-stat-row" style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:20px; border-top:1px solid var(--hair); padding-top:16px;">
+                <div>
+                  <div class="preview-stat-n" style="font-family:'Anybody',sans-serif; font-size:24px; font-weight:900; color:var(--ink);">100%</div>
+                  <div class="preview-stat-l" style="font-size:11px; color:var(--ink-60); font-weight:600;">Pago en custodia</div>
+                </div>
+                <div>
+                  <div class="preview-stat-n" style="font-family:'Anybody',sans-serif; font-size:24px; font-weight:900; color:var(--ink);">24/7</div>
+                  <div class="preview-stat-l" style="font-size:11px; color:var(--ink-60); font-weight:600;">Soporte activo</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </section>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════════════════════════
+       HOW IT WORKS — 4 step cards
+  ══════════════════════════════════════════ -->
+  <!-- ═══════════════════════════════════════
+       HOW IT WORKS — Asymmetric 2-Column
+  ══════════════════════════════════════════ -->
+  <section class="section" id="como-funciona">
+    <div class="wrap">
+      <div class="steps-layout">
+        <!-- Left Panel with title and floating illustration -->
+        <div class="steps-left-panel">
+          <h2 class="display" style="font-size:clamp(36px,4vw,52px); line-height:1.1;">Del problema<br><em class="display-italic">a la solución</em><br>en 4 pasos.</h2>
+          <div class="steps-illustration-container reveal">
+            <img src="img/img_tecnico.png" alt="Técnico verificado arreglando caldera" class="steps-illustration" />
+          </div>
+        </div>
+
+        <!-- Right Panel with scrolling cards -->
+        <div class="steps-right-panel">
+          <div class="steps-list">
+            <!-- Step 1 -->
+            <div class="step-card reveal" data-n="1">
+              <div class="step-icon"><i class="ph-light ph-device-mobile" style="font-size:22px;"></i></div>
+              <div class="step-h">Solicita desde la app</div>
+              <p class="step-p">Elige el servicio, describe el problema con texto o fotos, confirma tu colonia y agenda inmediato o programado. Todo en menos de 2 minutos.</p>
+              <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--hair);display:flex;align-items:center;gap:8px;">
+                <i class="ph-light ph-clock" style="color:var(--rust);flex-shrink:0; font-size:14px;"></i>
+                <span style="font-size:12px;color:var(--ink-60);font-weight:600;">Solicitud lista en &lt; 2 min</span>
+              </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="step-card reveal reveal-delay-1" data-n="2">
+              <div class="step-icon"><i class="ph-light ph-users" style="font-size:22px;"></i></div>
+              <div class="step-h">Compara y asigna</div>
+              <p class="step-p">PRONTO muestra técnicos disponibles verificados en tu zona con calificación, servicios completados y precio estimado. Tú eliges, sin presión.</p>
+              <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--hair);display:flex;align-items:center;gap:8px;">
+                <i class="ph-light ph-map-pin" style="color:var(--rust);flex-shrink:0; font-size:14px;"></i>
+                <span style="font-size:12px;color:var(--ink-60);font-weight:600;">Técnicos verificados por colonia</span>
+              </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="step-card reveal reveal-delay-2" data-n="3">
+              <div class="step-icon"><i class="ph-light ph-shield-check" style="font-size:22px;"></i></div>
+              <div class="step-h">Protege tu pago</div>
+              <p class="step-p">El monto se retiene en custodia digital. El técnico no cobra hasta que tú liberas. Si algo sale mal, soporte tiene toda la evidencia para resolver.</p>
+              <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--hair);display:flex;align-items:center;gap:8px;">
+                <i class="ph-light ph-lock" style="color:var(--rust);flex-shrink:0; font-size:14px;"></i>
+                <span style="font-size:12px;color:var(--ink-60);font-weight:600;">Sin CVV manual · Pago tokenizado</span>
+              </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="step-card reveal reveal-delay-3" data-n="4">
+              <div class="step-icon"><i class="ph-light ph-star" style="font-size:22px;"></i></div>
+              <div class="step-h">Cierra y califica</div>
+              <p class="step-p">Al terminar confirmas el servicio, liberas el pago y dejas tu calificación. El folio queda guardado con fotos, chat y soporte disponible 30 días.</p>
+              <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--hair);display:flex;align-items:center;gap:8px;">
+                <i class="ph-light ph-file-text" style="color:var(--rust);flex-shrink:0; font-size:14px;"></i>
+                <span style="font-size:12px;color:var(--ink-60);font-weight:600;">Historial con fotos · Soporte 30 días</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════════════════════════
+       TRUST — BENTO GRID (Asym 12-col)
+  ══════════════════════════════════════════ -->
+  <section class="section" id="confianza">
+    <div class="wrap">
+      <div style="margin-bottom:64px;" class="reveal">
+        <h2 class="display" style="font-size:clamp(36px,4vw,52px);">El estándar de<br>seguridad PRONTO.</h2>
+        <p style="font-size:16px;color:var(--ink-60);margin-top:16px;max-width:44ch;line-height:1.65;">Diseñado para que ni el cliente ni el proveedor tengan razones para desconfiar.</p>
+      </div>
+
+      <div class="bento">
+        <!-- Cell 1: Pago Custodiado — col 7, row 2 -->
+        <div class="b-cell b-dark col-7 row-2 reveal" style="display: flex; flex-direction: column; justify-content: space-between;">
+          <div style="position: relative; z-index: 2;">
+            <div class="b-tag">PRONTO Protect</div>
+            <i class="ph-light ph-shield-check" style="color:var(--rust);display:block;margin-bottom:16px; font-size:36px;"></i>
+            <div class="b-title" style="font-family:'Anybody',sans-serif;font-size:22px;font-weight:900;color:#fff;">Pago en Custodia</div>
+            <p class="b-desc" style="margin-top:10px;max-width:32ch;">El dinero se retiene en custodia y solo se libera cuando confirmas que el trabajo quedó a tu satisfacción. Si hay disputa, soporte interviene con evidencias.</p>
+          </div>
+          <div class="b-cell-watermark">$</div>
+          <img src="img/img_fontanero.png" alt="Pago Seguro" class="bento-plumber-img" />
+        </div>
+
+        <!-- Cell 2: Stat 4.9 — col 5 -->
+        <div class="b-cell b-rust col-5 reveal reveal-delay-1" style="display:flex;flex-direction:column;justify-content:flex-end;">
+          <div class="b-num" style="color:#fff;">4.9</div>
+          <div class="b-label" style="color:rgba(255,255,255,.8);">Calificación promedio</div>
+          <div class="bento-stars" style="display:flex;gap:3px;margin-top:8px;">
+            <i class="ph-fill ph-star" style="color:rgba(255,255,255,.9); font-size:14px;"></i>
+            <i class="ph-fill ph-star" style="color:rgba(255,255,255,.9); font-size:14px;"></i>
+            <i class="ph-fill ph-star" style="color:rgba(255,255,255,.9); font-size:14px;"></i>
+            <i class="ph-fill ph-star" style="color:rgba(255,255,255,.9); font-size:14px;"></i>
+            <i class="ph-fill ph-star" style="color:rgba(255,255,255,.9); font-size:14px;"></i>
+          </div>
+        </div>
+
+        <!-- Cell 3: Stat 15+ — col 5 -->
+        <div class="b-cell b-muted col-5 reveal reveal-delay-2" style="display:flex;flex-direction:column;justify-content:flex-end;">
+          <div class="b-num">15+</div>
+          <div class="b-label">Oficios verificados</div>
+        </div>
+
+        <!-- Cell 4: Ubicación protegida — col 4 -->
+        <div class="b-cell b-white col-4 reveal">
+          <i class="ph-light ph-map-pin" style="color:var(--rust);display:block;margin-bottom:12px; font-size:24px;"></i>
+          <div class="b-title">Ubicación protegida</div>
+          <p class="b-desc" style="margin-top:8px;">Tu dirección exacta y datos personales solo son visibles para el técnico asignado, nunca de forma pública.</p>
+        </div>
+
+        <!-- Cell 5: Evidencia fotográfica — col 4 -->
+        <div class="b-cell b-white col-4 reveal reveal-delay-1">
+          <i class="ph-light ph-camera" style="color:var(--rust);display:block;margin-bottom:12px; font-size:24px;"></i>
+          <div class="b-title">Evidencia fotográfica</div>
+          <p class="b-desc" style="margin-top:8px;">Fotos del antes y el después quedan asociadas al folio para resolver cualquier incidente con contexto real.</p>
+        </div>
+
+        <!-- Cell 6: Soporte 24/7 — col 4 -->
+        <div class="b-cell b-white col-4 reveal reveal-delay-2">
+          <i class="ph-light ph-headset" style="color:var(--rust);display:block;margin-bottom:12px; font-size:24px;"></i>
+          <div class="b-title">Soporte 24/7</div>
+          <p class="b-desc" style="margin-top:8px;">Equipo humano de soporte disponible siempre para arbitrar disputas y asegurar cierres justos.</p>
+        </div>
+
+        <!-- Cell 7: Proveedores verificados — col 6 -->
+        <div class="b-cell b-muted col-6 reveal">
+          <i class="ph-light ph-user-circle-check" style="color:var(--rust);display:block;margin-bottom:14px; font-size:28px;"></i>
+          <div class="b-title" style="font-family:'Anybody',sans-serif;font-size:18px;font-weight:900;">Proveedores Verificados</div>
+          <p class="b-desc" style="margin-top:8px;">PRONTO valida identidad, antecedentes, cobertura geográfica real y reputación histórica antes de que un técnico pueda operar.</p>
+        </div>
+
+        <!-- Cell 8: Stat 24/7 — col 6 -->
+        <div class="b-cell b-rust col-6 reveal reveal-delay-1" style="display:flex;gap:24px;align-items:center;">
+          <div>
+            <div class="b-num" style="color:#fff;font-size:60px;font-family:'Anybody',sans-serif;font-weight:900;line-height:1;">24/7</div>
+            <div class="b-label" style="color:rgba(255,255,255,.8);font-size:14px;margin-top:6px;font-weight:600;">Soporte activo</div>
+          </div>
+          <i class="ph-light ph-clock" style="color:rgba(255,255,255,.15); font-size:60px;"></i>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════════════════════════
+       PROVIDERS SLIDER
+  ══════════════════════════════════════════ -->
+  <section class="section" id="proveedores">
+    <div class="wrap">
+      <div style="margin-bottom:64px;" class="reveal">
+        <h2 class="display" style="font-size:clamp(36px,4vw,52px);">Construyamos<br><em class="display-italic">PRONTO</em><br>juntos.</h2>
+        <p style="font-size:16px;color:var(--ink-60);margin-top:16px;max-width:44ch;line-height:1.65;">Forma parte de nuestra familia de técnicos fundadores. El primer grupo de especialistas en CDMX que está definiendo el estándar de calidad.</p>
+      </div>
+
+      <div class="providers-slider">
+        <!-- Provider Card -->
+        <div class="bezel-outer reveal">
+          <div class="bezel-inner" style="border-radius:24px;">
+            <div class="provider-card" id="prov-card">
+              <!-- filled by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Slider controls -->
+        <div class="slider-meta reveal reveal-delay-1">
+          <div>
+            <div class="slider-idx" id="prov-idx">01</div>
+            <div class="slider-total" id="prov-total">de 04 proveedores</div>
+          </div>
+          <div>
+            <div class="slider-controls">
+              <button class="slider-btn" onclick="prevProv()" aria-label="Anterior">
+                <i class="ph-light ph-arrow-left" style="font-size:18px;"></i>
+              </button>
+              <button class="slider-btn" onclick="nextProv()" aria-label="Siguiente">
+                <i class="ph-light ph-arrow-right" style="font-size:18px;"></i>
+              </button>
+            </div>
+            <div style="margin-top:32px;">
+              <a href="#" class="cta-pill trigger-provider-modal" data-specialty="Jardinero" style="width:fit-content;">
+                <span>Unirme a la familia</span>
+                <div class="icon-circle"><i class="ph-bold ph-arrow-right" style="font-size:14px;"></i></div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════════════════════════
+       TESTIMONIALS
+  ══════════════════════════════════════════ -->
+  <section class="section">
+    <div class="wrap">
+      <div style="margin-bottom:64px;" class="reveal">
+        <h2 class="display" style="font-size:clamp(36px,4vw,52px);">Lo que dicen<br><em class="display-italic">quienes ya usaron</em><br>PRONTO.</h2>
+      </div>
+      <div class="testi-grid">
+
+        <div class="testi-card reveal">
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-quote">&ldquo;El plomero llegó en 12 minutos. Me mostró el presupuesto antes de tocar nada y no pague hasta que vi que no había ninguna fuga. Fue exactamente lo que necesitaba.&rdquo;</p>
+          <div class="testi-author">
+            <div class="testi-avatar">C</div>
+            <div>
+              <div class="testi-name">Claudia Reyes</div>
+              <div class="testi-meta">Roma Norte · Plomería urgente</div>
+            </div>
+            <div class="testi-badge" style="margin-left:auto;"><i class="ph-fill ph-shield-check" style="font-size:10px;"></i> Verificado</div>
+          </div>
+        </div>
+
+        <div class="testi-card reveal reveal-delay-1">
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-quote">&ldquo;Llevaba semanas sin encontrar un electricista de confianza en Condesa. Con PRONTO lo agendé el mismo día, con fotos del antes y el después en la app.&rdquo;</p>
+          <div class="testi-author">
+            <div class="testi-avatar">M</div>
+            <div>
+              <div class="testi-name">Miguel Ángel Torres</div>
+              <div class="testi-meta">Condesa · Instalación eléctrica</div>
+            </div>
+            <div class="testi-badge" style="margin-left:auto;"><i class="ph-fill ph-shield-check" style="font-size:10px;"></i> Verificado</div>
+          </div>
+        </div>
+
+        <div class="testi-card reveal reveal-delay-2">
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-quote">&ldquo;Me quedé sin llaves a las 11 pm. El cerrajero de PRONTO llegó en 18 minutos. El pago fue con tarjeta desde la app, sin efectivo ni sorpresas al final.&rdquo;</p>
+          <div class="testi-author">
+            <div class="testi-avatar">V</div>
+            <div>
+              <div class="testi-name">Valentina Sosa</div>
+              <div class="testi-meta">Del Valle · Cerrajería de urgencia</div>
+            </div>
+            <div class="testi-badge" style="margin-left:auto;"><i class="ph-fill ph-shield-check" style="font-size:10px;"></i> Verificado</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════════════════════════
+       CTA BAND — Double Bezel
+  ══════════════════════════════════════════ -->
+  <section class="section-sm">
+    <div class="wrap">
+      <div class="cta-band-outer reveal">
+        <div class="cta-band-inner">
+          <div class="cta-band-watermark">P</div>
+          <div>
+            <div class="cta-band-h">La contratación real<br>vive en la app.</div>
+            <p class="cta-band-p">Descárgala, solicita tu servicio y paga en custodia. Sin efectivo, sin sorpresas, con evidencia fotográfica siempre disponible.</p>
+            <div class="app-badges">
+              <a href="descargar.html" class="app-badge">
+                <span class="app-badge-icon"><img src="img/img_app_store.png" alt="App Store" /></span>
+                <div class="app-badge-text">
+                  <span class="app-badge-sub">Disponible en</span>
+                  <span class="app-badge-name">App Store</span>
+                </div>
+              </a>
+              <a href="descargar.html" class="app-badge">
+                <span class="app-badge-icon"><img src="img/img_google_play.png" alt="Google Play" /></span>
+                <div class="app-badge-text">
+                  <span class="app-badge-sub">Disponible en</span>
+                  <span class="app-badge-name">Google Play</span>
+                </div>
+              </a>
+            </div>
+          </div>
+          <a href="descargar.html" class="cta-pill-white" style="flex-shrink:0;">
+            <span>Descargar PRONTO</span>
+            <div class="icon-circle-dark"><i class="ph-bold ph-device-mobile" style="font-size:14px;"></i></div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       FOOTER — Watermark Giant
+  ══════════════════════════════════════════ -->
+  <footer>
+    <div class="footer-watermark" aria-hidden="true">PRONTO</div>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-logo" style="display:flex;align-items:center;gap:10px;font-family:'Anybody',sans-serif;font-weight:900;font-size:24px;letter-spacing:-.02em;color:var(--ink);margin-bottom:16px;">
+        <img src="img/pronto_logo.png" alt="PRONTO" style="width:36px;height:36px;object-fit:contain;" />
+        PRONTO
+      </div>
+          <p class="footer-desc">La plataforma móvil premium para contratar servicios del hogar verificados con pago custodiado, evidencia fotográfica y soporte activo en México.</p>
+        </div>
+        <div>
+          <div class="footer-col-h">Producto</div>
+          <ul class="footer-links">
+            <li><a href="descargar.html">Descargar App <i class="ph-bold ph-arrow-up-right" style="font-size:12px;"></i></a></li>
+            <li><a href="#" class="trigger-provider-modal" data-specialty="Jardinero">Ser Proveedor <i class="ph-bold ph-arrow-up-right" style="font-size:12px;"></i></a></li>
+            <li><a href="index.html#como-funciona">Cómo funciona <i class="ph-bold ph-arrow-up-right" style="font-size:12px;"></i></a></li>
+            <li><a href="promociones.html">Promociones <i class="ph-bold ph-arrow-up-right" style="font-size:12px;"></i></a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-h">Legal</div>
+          <ul class="footer-links">
+            <li><a href="terminos.html">Términos de Servicio <i class="ph-bold ph-arrow-up-right" style="font-size:12px;"></i></a></li>
+            <li><a href="privacidad.html">Aviso de Privacidad <i class="ph-bold ph-arrow-up-right" style="font-size:12px;"></i></a></li>
+            <li><a href="eliminar.html">Eliminar Cuenta <i class="ph-bold ph-arrow-up-right" style="font-size:12px;"></i></a></li>
+            <li><a href="soporte.html">Soporte <i class="ph-bold ph-arrow-up-right" style="font-size:12px;"></i></a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 PRONTO Technologies. Todos los derechos reservados.</span>
+        <span>Diseñado con criterio Awwwards-tier.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═══════════════════════════════════════
+       INTERACTIVE MODAL — REGISTRO PROVEEDORES
+  ══════════════════════════════════════════ -->
+  <div class="modal-overlay" id="provider-modal">
+    <div class="bezel-outer" style="width: 100%; max-width: 500px; margin: 20px;">
+      <div class="bezel-inner" style="border-radius:24px;">
+        <div class="modal-container">
+          <div class="modal-header">
+            <a href="promociones.html" target="_blank" class="promo-badge" style="text-decoration: none; cursor: pointer;">
+              <i class="ph-fill ph-sparkle" style="margin-top:-1px; font-size:12px;"></i>
+              3 Meses Gratis Activos
+            </a>
+            <h3 class="display" style="font-size: 26px; line-height: 1.1; color: var(--ink);">Únete como Proveedor Fundador</h3>
+            <p style="font-size: 13px; color: var(--ink-60); margin-top: 8px;">
+              Forma parte de los primeros especialistas verificados en CDMX y recibe 3 meses de servicio sin pagar comisiones.
+              <a href="promociones.html" target="_blank" style="color: var(--rust); font-weight: 600; text-decoration: none; margin-left: 4px;">Ver términos de promoción</a>
+            </p>
+            <button class="modal-close" id="modal-close-btn" aria-label="Cerrar modal">
+              <i class="ph-bold ph-x" style="font-size:14px;"></i>
+            </button>
+          </div>
+          <div class="modal-body" id="modal-content-area">
+            <form id="provider-signup-form" onsubmit="handleProviderSignup(event)">
+              <div class="form-group">
+                <label class="form-label" for="prov-fullname">Nombre Completo</label>
+                <div class="form-control-wrapper">
+                  <i class="ph ph-user form-icon"></i>
+                  <input type="text" id="prov-fullname" class="form-control" placeholder="Ej. Juan Pérez" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prov-email">Correo Electrónico</label>
+                <div class="form-control-wrapper">
+                  <i class="ph ph-envelope form-icon"></i>
+                  <input type="email" id="prov-email" class="form-control" placeholder="juan@ejemplo.com" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prov-specialty">Oficio / Especialidad</label>
+                <div class="form-control-wrapper">
+                  <i class="ph ph-wrench form-icon"></i>
+                  <select id="prov-specialty" class="form-control" required>
+                    <option value="" disabled selected>Selecciona tu oficio...</option>
+                    <option value="Plomero">Plomería</option>
+                    <option value="Electricista">Electricidad</option>
+                    <option value="Cerrajero">Cerrajería</option>
+                    <option value="Gas y Boiler">Gas y Boiler / Calentadores</option>
+                    <option value="Pintor">Pintura</option>
+                    <option value="Carpintero">Carpintería</option>
+                    <option value="Aire Acondicionado">Aire Acondicionado / Minisplits</option>
+                    <option value="Limpieza">Limpieza Residencial y Tapizados</option>
+                    <option value="Jardinero">Jardinería y Paisajismo</option>
+                    <option value="Albañil">Albañilería y Acabados</option>
+                    <option value="Mudanzas">Fletes y Mudanzas</option>
+                    <option value="Impermeabilización">Impermeabilización</option>
+                    <option value="Fumigador">Fumigación y Control de Plagas</option>
+                    <option value="Vidrios">Vidriería y Cancelería</option>
+                    <option value="Techador">Techados y Estructuras</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prov-zone">Zona / Colonia en CDMX</label>
+                <div class="form-control-wrapper">
+                  <i class="ph ph-map-pin form-icon"></i>
+                  <input type="text" id="prov-zone" class="form-control" placeholder="Ej. Roma, Condesa, Coyoacán" required />
+                </div>
+              </div>
+              <button type="submit" class="modal-submit mt-12">
+                <span>Registrarme y Activar Beneficio</span>
+                <i class="ph-bold ph-arrow-right" style="font-size:14px;"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       JAVASCRIPT — Scroll Reveal, Accordion, Slider, Preview, Physics
+  ══════════════════════════════════════════ -->
+  <script>
+    // ─── SCROLL REVEAL via IntersectionObserver ───────────────
+    const revealEls = document.querySelectorAll('.reveal');
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.10 });
+    revealEls.forEach(el => obs.observe(el));
+
+    // ─── MAGNETIC BUTTON PHYSICS ──────────────────────────────
+    // Only on non-touch devices
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReduced && window.matchMedia('(hover: hover)').matches) {
+      document.querySelectorAll('.cta-pill, .cta-ghost, .cta-pill-white, .slider-btn').forEach(btn => {
+        btn.addEventListener('mousemove', e => {
+          const r = btn.getBoundingClientRect();
+          const dx = (e.clientX - r.left - r.width  / 2) * 0.18;
+          const dy = (e.clientY - r.top  - r.height / 2) * 0.18;
+          btn.style.transform = `translate(${dx}px, ${dy}px)`;
+        });
+        btn.addEventListener('mouseleave', () => {
+          btn.style.transform = '';
+        });
+      });
+
+      // ─── Z-CARD PARALLAX ON HERO MOUSE MOVE ──────────────────
+      const heroSection = document.querySelector('.hero');
+      const zCards = document.querySelectorAll('.z-card');
+      const teamWrapper = document.querySelector('.hero-team-wrapper');
+      if (heroSection && zCards.length) {
+        heroSection.addEventListener('mousemove', e => {
+          const r = heroSection.getBoundingClientRect();
+          const cx = (e.clientX - r.left) / r.width  - 0.5;  // -0.5 to 0.5
+          const cy = (e.clientY - r.top)  / r.height - 0.5;
+          
+          if (teamWrapper) {
+            const tx = cx * -12;
+            const ty = cy * -12;
+            teamWrapper.style.transform = `translate(${tx}px, ${ty}px)`;
+          }
+          
+          zCards.forEach((card, i) => {
+            const baseRotate = ['-2.5deg', '2deg', '-1.5deg', '1.5deg', '-2deg'][i] || '0deg';
+            const depth = [14, 8, 12, 6, 10][i] || 10;
+            const tx = cx * depth;
+            const ty = cy * depth;
+            card.style.transform = `rotate(${baseRotate}) translate(${tx}px,${ty}px)`;
+          });
+        });
+        heroSection.addEventListener('mouseleave', () => {
+          if (teamWrapper) {
+            teamWrapper.style.transform = '';
+          }
+          zCards.forEach((card, i) => {
+            const baseRotate = ['-2.5deg', '2deg', '-1.5deg', '1.5deg', '-2deg'][i] || '0deg';
+            card.style.transform = `rotate(${baseRotate})`;
+          });
+        });
+      }
+    }
+
+    // ─── ACCORDION ────────────────────────────────────────────
+    const previewData = {
+      urgente: {
+        icon: 'lightning',
+        img: 'img/img_caja_herramientas.png',
+        title: 'Urgencias 24/7',
+        desc: 'Plomeros, electricistas y cerrajeros disponibles en menos de 15 minutos en Roma, Condesa, Narvarte, Del Valle, Polanco y más colonias de CDMX.',
+        stats: [{ n:'&lt;15min', l:'Tiempo de respuesta' }, { n:'24/7', l:'Disponibilidad' }],
+        link: 'servicio_plomero.html',
+        linkText: 'Ver Plomería de Urgencia'
+      },
+      manten: {
+        icon: 'paint-brush',
+        img: 'img/img_limpieza_objeto.png',
+        title: 'Mantenimiento',
+        desc: 'Pintura, carpintería, limpieza y más. Agenda con anticipación, cotización exacta antes del pago y pago custodiado hasta la entrega.',
+        stats: [{ n:'95%', l:'Servicios completados' }, { n:'4.8★', l:'Calificación promedio' }],
+        link: 'servicio_pintor.html',
+        linkText: 'Ver Mantenimiento Programado'
+      },
+      especial: {
+        icon: 'truck',
+        img: 'img/img_mudanzas.png',
+        title: 'Especializados',
+        desc: 'Mudanzas, impermeabilización, fumigación y vidriería. Proyectos de mayor envergadura con diagnóstico previo incluido.',
+        stats: [{ n:'100%', l:'Cotización previa' }, { n:'Folio', l:'Evidencia digital' }],
+        link: 'servicio_mudanzas.html',
+        linkText: 'Ver Servicios Especializados'
+      }
+    };
+
+    let activeAcc = 'urgente';
+    function toggleAcc(id, key) {
+      const items = document.querySelectorAll('.acc-item');
+      items.forEach(i => i.classList.remove('open'));
+      document.getElementById(id).classList.add('open');
+      activeAcc = key;
+      renderPreview(key);
+    }
+
+    function renderPreview(key) {
+      const d = previewData[key];
+      const el = document.getElementById('svc-preview');
+      if (!el) return;
+      // fade out → update → fade in
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(8px)';
+      setTimeout(() => {
+        el.innerHTML = `
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;">
+            <div class="preview-icon-lg"><i class="ph-light ph-${d.icon}" style="font-size:28px;"></i></div>
+            <div class="preview-h">${d.title}</div>
+          </div>
+          <p class="preview-p">${d.desc}</p>
+          <div class="preview-img-container">
+            <img src="${d.img}" alt="${d.title}" class="preview-img" />
+          </div>
+          <div class="preview-stat-row">
+            ${d.stats.map(s=>`<div><div class="preview-stat-n">${s.n}</div><div class="preview-stat-l">${s.l}</div></div>`).join('')}
+          </div>
+          <div style="margin-top: 24px; display: flex; justify-content: flex-end;">
+            <a href="${d.link}" class="cta-pill" style="padding: 10px 20px; font-size: 13px; font-weight:700;">
+              <span>${d.linkText}</span>
+              <div class="icon-circle" style="width: 20px; height: 20px;"><i class="ph-bold ph-arrow-right" style="font-size:10px;"></i></div>
+            </a>
+          </div>
+        `;
+        el.style.transition = 'opacity 400ms cubic-bezier(0.32,0.72,0,1), transform 400ms cubic-bezier(0.32,0.72,0,1)';
+        el.style.opacity = '1';
+        el.style.transform = 'translateY(0)';
+        if (window.PhosphorIcons) window.PhosphorIcons.render();
+      }, 160);
+    }
+    renderPreview('urgente');
+
+    // ─── PROVIDERS SLIDER ─────────────────────────────────────
+    const providers = [
+      { name:'Marta Valdés', trade:'Jardinería y Paisajismo', zone:'Coyoacán, CDMX', bio:'Diseño de jardines residenciales, poda de césped y setos, fertilización orgánica y control ecológico de plagas en plantas.', jobs:'58', rating:'4.9', img:'img/img_jardinera.png' },
+      { name:'Laura Mejía', trade:'Mantenimiento de Áreas Verdes', zone:'Coyoacán, CDMX', bio:'Riego programado, limpieza de hojas secas, transplante de macetas y mantenimiento general de plantas de interior.', jobs:'36', rating:'4.8', img:'img/img_limpieza.png' }
+    ];
+    let provIdx = 0;
+    function renderProv(dir = 0) {
+      const card = document.getElementById('prov-card');
+      if (!card) return;
+      // slide out
+      card.style.transition = 'opacity 250ms ease, transform 250ms ease';
+      card.style.opacity = '0';
+      card.style.transform = dir > 0 ? 'translateX(20px)' : 'translateX(-20px)';
+      setTimeout(() => {
+        const p = providers[provIdx];
+        if (!p) return;
+        card.innerHTML = `
+          <div>
+            <div class="prov-avatar-big">
+              <img src="${p.img}" alt="${p.name}" />
+            </div>
+            <div class="prov-name">${p.name}</div>
+            <div class="prov-trade">${p.trade}</div>
+            <div class="prov-zone"><i class="ph-light ph-map-pin" style="font-size:12px;"></i>${p.zone}</div>
+            <p class="prov-bio">${p.bio}</p>
+          </div>
+          <div class="prov-stats">
+            <div><div class="prov-stat-n">${p.jobs}</div><div class="prov-stat-l">Servicios completados</div></div>
+            <div><div class="prov-stat-n">${p.rating}★</div><div class="prov-stat-l">Calificación media</div></div>
+          </div>
+        `;
+        card.style.transform = dir > 0 ? 'translateX(-20px)' : 'translateX(20px)';
+        // slide in
+        requestAnimationFrame(() => {
+          card.style.transition = 'opacity 380ms cubic-bezier(0.32,0.72,0,1), transform 380ms cubic-bezier(0.32,0.72,0,1)';
+          card.style.opacity = '1';
+          card.style.transform = 'translateX(0)';
+        });
+      }, 260);
+      const idxEl = document.getElementById('prov-idx');
+      const totalEl = document.getElementById('prov-total');
+      if (idxEl) idxEl.textContent = String(provIdx+1).padStart(2,'0');
+      if (totalEl) totalEl.textContent = `de ${String(providers.length).padStart(2,'0')} proveedores`;
+    }
+    function nextProv() { if (providers.length) { provIdx = (provIdx+1)%providers.length; renderProv(1); } }
+    function prevProv() { if (providers.length) { provIdx = (provIdx-1+providers.length)%providers.length; renderProv(-1); } }
+    renderProv();
+
+    // ─── KEYBOARD NAV for slider ──────────────────────────────
+    document.addEventListener('keydown', e => {
+      const card = document.getElementById('prov-card');
+      if (!card) return;
+      if (e.key === 'ArrowRight') nextProv();
+      if (e.key === 'ArrowLeft')  prevProv();
+    });
+
+    // ─── MOBILE NAV DROPDOWN CLICK TOGGLE ──────────────────────
+    const dropdownLink = document.querySelector('.nav-dropdown > a');
+    if (dropdownLink) {
+      dropdownLink.addEventListener('click', e => {
+        if (window.innerWidth <= 768) {
+          e.preventDefault();
+          dropdownLink.parentElement.classList.toggle('active');
+        }
+      });
+    }
+
+    // Close mobile dropdown when clicking outside
+    document.addEventListener('click', e => {
+      if (dropdownLink && !dropdownLink.parentElement.contains(e.target)) {
+        dropdownLink.parentElement.classList.remove('active');
+      }
+    });
+
+    // ─── INTERACTIVE MODAL CONTROLLER ──────────────────────────
+    const modal = document.getElementById('provider-modal');
+    const closeBtn = document.getElementById('modal-close-btn');
+    const signupForm = document.getElementById('provider-signup-form');
+    const contentArea = document.getElementById('modal-content-area');
+
+    window.openModal = function(defaultSpecialty) {
+      if (modal) {
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden'; // prevent bg scroll
+        
+        if (defaultSpecialty) {
+          const specialtySelect = document.getElementById('prov-specialty');
+          if (specialtySelect) {
+            specialtySelect.value = defaultSpecialty;
+          }
+        }
+      }
+    }
+
+    window.closeModal = function() {
+      if (modal) {
+        modal.classList.remove('open');
+        document.body.style.overflow = '';
+        // Reset form to initial state after closing animation
+        setTimeout(() => {
+          if (contentArea) {
+            let defaultSpecialty = '';
+            // Find active specialty from page triggers
+            const activeTrigger = document.querySelector('.trigger-provider-modal[data-specialty]');
+            if (activeTrigger) {
+              defaultSpecialty = activeTrigger.getAttribute('data-specialty');
+            }
+
+            contentArea.innerHTML = `
+              <form id="provider-signup-form" onsubmit="handleProviderSignup(event)">
+                <div class="form-group">
+                  <label class="form-label" for="prov-fullname">Nombre Completo</label>
+                  <div class="form-control-wrapper">
+                    <i class="ph ph-user form-icon"></i>
+                    <input type="text" id="prov-fullname" class="form-control" placeholder="Ej. Juan Pérez" required />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prov-email">Correo Electrónico</label>
+                  <div class="form-control-wrapper">
+                    <i class="ph ph-envelope form-icon"></i>
+                    <input type="email" id="prov-email" class="form-control" placeholder="juan@ejemplo.com" required />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prov-specialty">Oficio / Especialidad</label>
+                  <div class="form-control-wrapper">
+                    <i class="ph ph-wrench form-icon"></i>
+                    <select id="prov-specialty" class="form-control" required>
+                      <option value="" disabled selected>Selecciona tu oficio...</option>
+                      <option value="Plomero">Plomería</option>
+                      <option value="Electricista">Electricidad</option>
+                      <option value="Cerrajero">Cerrajería</option>
+                      <option value="Gas y Boiler">Gas y Boiler / Calentadores</option>
+                      <option value="Pintor">Pintura</option>
+                      <option value="Carpintero">Carpintería</option>
+                      <option value="Aire Acondicionado">Aire Acondicionado / Minisplits</option>
+                      <option value="Limpieza">Limpieza Residencial y Tapizados</option>
+                      <option value="Jardinero">Jardinería y Paisajismo</option>
+                      <option value="Albañil">Albañilería y Acabados</option>
+                      <option value="Mudanzas">Fletes y Mudanzas</option>
+                      <option value="Impermeabilización">Impermeabilización</option>
+                      <option value="Fumigador">Fumigación y Control de Plagas</option>
+                      <option value="Vidrios">Vidriería y Cancelería</option>
+                      <option value="Techador">Techados y Estructuras</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prov-zone">Zona / Colonia en CDMX</label>
+                  <div class="form-control-wrapper">
+                    <i class="ph ph-map-pin form-icon"></i>
+                    <input type="text" id="prov-zone" class="form-control" placeholder="Ej. Roma, Condesa, Coyoacán" required />
+                  </div>
+                </div>
+                <button type="submit" class="modal-submit mt-12">
+                  <span>Registrarme y Activar Beneficio</span>
+                  <i class="ph-bold ph-arrow-right" style="font-size:14px;"></i>
+                </button>
+              </form>
+            `;
+            if (defaultSpecialty) {
+              const specSelect = document.getElementById('prov-specialty');
+              if (specSelect) specSelect.value = defaultSpecialty;
+            }
+            // Re-bind Phosphor icons
+            if (window.PhosphorIcons) window.PhosphorIcons.render();
+          }
+        }, 500);
+      }
+    }
+
+    // Attach click events to trigger buttons dynamically
+    function initModalTriggers() {
+      document.querySelectorAll('.trigger-provider-modal').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.preventDefault();
+          const spec = btn.getAttribute('data-specialty');
+          openModal(spec);
+        });
+      });
+    }
+    
+    // Run initialization
+    initModalTriggers();
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', closeModal);
+    }
+
+    // Close on overlay backdrop click
+    if (modal) {
+      modal.addEventListener('click', e => {
+        if (e.target === modal) {
+          closeModal();
+        }
+      });
+    }
+
+    // Close on ESC key press
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && modal && modal.classList.contains('open')) {
+        closeModal();
+      }
+    });
+
+    // ─── FORM SIGNUP & EMAIL SIMULATION ─────────────────────────
+    window.handleProviderSignup = function(event) {
+      event.preventDefault();
+      
+      const form = event.target;
+      const fullname = document.getElementById('prov-fullname').value;
+      const email = document.getElementById('prov-email').value;
+      const specialty = document.getElementById('prov-specialty').value;
+      const zone = document.getElementById('prov-zone').value;
+
+      const submitBtn = form.querySelector('.modal-submit');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `
+          <div style="width: 16px; height: 16px; border: 2px solid #fff; border-top-color: transparent; border-radius: 50%; animation: spin 1.2s linear infinite; margin-right: 8px;"></div>
+          <span>Procesando registro...</span>
+        `;
+      }
+
+      // Simulate network request delay (1.2s)
+      setTimeout(() => {
+        if (contentArea) {
+          contentArea.innerHTML = `
+            <div class="success-state">
+              <div class="success-icon-wrapper">
+                <i class="ph-fill ph-check-circle" style="font-size:32px;"></i>
+              </div>
+              <h4 class="display" style="font-size: 22px; color: var(--ink); line-height: 1.2; margin-bottom: 8px;">
+                ¡Bienvenido a PRONTO, ${fullname.split(' ')[0]}!
+              </h4>
+              <p style="font-size: 13.5px; color: var(--ink-60); line-height: 1.65; max-width: 340px; margin-bottom: 24px;">
+                Tu perfil de <strong>${specialty}</strong> en la zona de <strong>${zone}</strong> ha sido pre-registrado con el beneficio de <strong>3 meses de servicio gratis</strong> sin comisiones.
+              </p>
+              
+              <div style="background: var(--bg); border: 1px solid var(--hair); border-radius: 16px; padding: 16px; text-align: left; width: 100%; margin-bottom: 24px;">
+                <div style="font-size: 10px; font-weight: 700; color: var(--rust); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px;">Beneficio de Fundador</div>
+                <div style="font-size: 13.5px; font-weight: 800; color: var(--ink);">Comisión del 0% activa hasta Septiembre 2026</div>
+              </div>
+
+              <button onclick="closeModal()" class="cta-pill" style="padding: 12px 24px; font-size: 13px;">
+                <span>Comenzar</span>
+                <div class="icon-circle"><i class="ph-bold ph-arrow-right" style="font-size:14px;"></i></div>
+              </button>
+            </div>
+          `;
+          
+          if (window.PhosphorIcons) window.PhosphorIcons.render();
+          showEmailToast(email);
+        }
+      }, 1200);
+    }
+
+    function showEmailToast(email) {
+      let toast = document.getElementById('email-toast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'email-toast';
+        toast.style.cssText = `
+          position: fixed;
+          bottom: 30px;
+          right: 30px;
+          background: var(--ink);
+          color: #fff;
+          border-radius: 16px;
+          padding: 16px 20px;
+          box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          z-index: 1100;
+          transform: translateY(100px) scale(0.9);
+          opacity: 0;
+          transition: transform 450ms var(--spring), opacity 450ms var(--spring);
+          border: 1px solid rgba(255,255,255,0.08);
+          max-width: 360px;
+        `;
+        document.body.appendChild(toast);
+      }
+      
+      toast.innerHTML = `
+        <div style="width: 36px; height: 36px; background: rgba(255,255,255,0.08); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--rust); font-size: 18px; flex-shrink: 0;">
+          <i class="ph-fill ph-paper-plane-tilt"></i>
+        </div>
+        <div>
+          <div style="font-size: 13px; font-weight: 700; color: #fff;">📩 Correo enviado</div>
+          <div style="font-size: 11px; color: rgba(255,255,255,0.6); margin-top: 2px;">Pasos de activación enviados a ${email}</div>
+        </div>
+      `;
+      
+      if (window.PhosphorIcons) window.PhosphorIcons.render();
+      
+      setTimeout(() => {
+        toast.style.transform = 'translateY(0) scale(1)';
+        toast.style.opacity = '1';
+      }, 100);
+
+      setTimeout(() => {
+        toast.style.transform = 'translateY(100px) scale(0.9)';
+        toast.style.opacity = '0';
+      }, 5500);
+    }
+  </script>
+
+</body>
+</html>

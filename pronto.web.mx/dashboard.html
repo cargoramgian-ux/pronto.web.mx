@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PRONTO Centro de Mando - Panel de Operaciones, Finanzas y Soporte Técnico en Vivo.">
+  <title>PRONTO — Centro de Mando</title>
+  
+  <!-- Tabler Icons Webfont CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <h2 class="sr-only">PRONTO — Centro de Mando de Fundadores</h2>
+
+  <div class="shell">
+    
+    <!-- ==========================================================================
+         SIDEBAR NAVIGATION
+         ========================================================================== -->
+    <aside class="sidebar">
+      <div class="brand">
+        <h1><img src="pronto_logo.png" alt="Logo PRONTO" class="brand-logo"> <span>PRONTO</span></h1>
+        <p>Centro de mando</p>
+      </div>
+      
+      <nav class="nav-container" aria-label="Navegación principal">
+        <div class="nav-section">Operación</div>
+        
+        <div class="nav-item active" onclick="switchPage('home')" tabindex="0" role="button">
+          <i class="ti ti-layout-dashboard" aria-hidden="true"></i>
+          <span>Founder home</span>
+        </div>
+        
+        <div class="nav-item" onclick="switchPage('soporte')" tabindex="0" role="button">
+          <i class="ti ti-headset" aria-hidden="true"></i>
+          <span>Soporte vivo</span>
+        </div>
+        
+        <div class="nav-item" onclick="switchPage('mapa')" tabindex="0" role="button">
+          <i class="ti ti-map-pin" aria-hidden="true"></i>
+          <span>Mapa de Operación</span>
+        </div>
+        
+        <div class="nav-section">Finanzas</div>
+        
+        <div class="nav-item" onclick="switchPage('dinero')" tabindex="0" role="button">
+          <i class="ti ti-coin" aria-hidden="true"></i>
+          <span>Dinero</span>
+        </div>
+        
+        <div class="nav-section">Plataforma</div>
+        
+        <div class="nav-item" onclick="switchPage('marketplace')" tabindex="0" role="button">
+          <i class="ti ti-map-pin" aria-hidden="true"></i>
+          <span>Marketplace</span>
+        </div>
+        
+        <div class="nav-item" onclick="switchPage('salud')" tabindex="0" role="button">
+          <i class="ti ti-activity" aria-hidden="true"></i>
+          <span>Salud app</span>
+        </div>
+      </nav>
+      
+      <div class="env-badge" role="status">
+        <i class="ti ti-flask" aria-hidden="true"></i>
+        <span>ENTORNO · STAGING</span>
+      </div>
+    </aside>
+
+    <!-- ==========================================================================
+         MAIN CONTENT AREA
+         ========================================================================== -->
+    <main class="main">
+      
+      <!-- TOP NAVIGATION BAR -->
+      <header class="topbar">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <button class="btn-menu-toggle" id="main-sidebar-toggle" onclick="toggleMainSidebar(event)" aria-label="Alternar barra lateral principal">
+            <i class="ti ti-menu-2"></i>
+          </button>
+          <div>
+            <div class="topbar-breadcrumbs" id="topbar-crumbs">Operación</div>
+            <h1 class="topbar-title" id="page-title">Founder home</h1>
+            <div class="topbar-meta">Lunes 01 jun 2026 · Servidores estables</div>
+          </div>
+        </div>
+        
+        <div class="topbar-actions">
+          <!-- Calendar Period Dropdown Filter -->
+          <div class="date-selector-wrapper">
+            <i class="ti ti-calendar" aria-hidden="true"></i>
+            <select class="date-select" id="global-period-select" onchange="handlePeriodChange(this.value)" aria-label="Seleccionar periodo de KPIs">
+              <option value="Hoy" selected>Hoy</option>
+              <option value="Esta semana">Esta semana</option>
+              <option value="Este mes">Este mes</option>
+              <option value="Este año">Este año</option>
+              <option value="custom-day">Día específico...</option>
+              <option value="custom-month">Mes específico...</option>
+              <option value="custom-year">Año específico...</option>
+            </select>
+            <input type="date" id="custom-date-picker" class="custom-picker-input" style="display:none; margin-left: 5px;" onchange="handleCustomDateSelect(this.value, 'day')">
+            <input type="month" id="custom-month-picker" class="custom-picker-input" style="display:none; margin-left: 5px;" onchange="handleCustomDateSelect(this.value, 'month')">
+            <select id="custom-year-picker" class="date-select" style="display:none; margin-left: 5px;" onchange="handleCustomDateSelect(this.value, 'year')">
+              <option value="">Año...</option>
+              <option value="2026">2026</option>
+              <option value="2025">2025</option>
+              <option value="2024">2024</option>
+              <option value="2023">2023</option>
+            </select>
+          </div>
+          
+          <button class="btn-sm sparkle" onclick="sendPrompt('Analiza el estado actual del dashboard de PRONTO y dime qué debo resolver primero')">
+            <i class="ti ti-brain" aria-hidden="true"></i>
+            <span>Interpretar con IA ↗</span>
+          </button>
+          
+          <button class="btn-sm" onclick="location.reload()">
+            <i class="ti ti-refresh" aria-hidden="true"></i>
+            <span>Actualizar</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ══════════════════════════════════════
+           PAGE 1: FOUNDER HOME PAGE
+           ══════════════════════════════════════ -->
+      <div class="page active" id="page-home">
+        
+        <!-- INNER TABS BAR -->
+        <div class="inner-tabbar" role="tablist">
+          <div class="inner-tab active" onclick="switchInner('kpis')" role="tab" aria-selected="true" tabindex="0">
+            <i class="ti ti-chart-bar" aria-hidden="true"></i>
+            <span>KPIs</span>
+          </div>
+          
+          <div class="inner-tab" onclick="switchInner('alertas')" role="tab" aria-selected="false" tabindex="-1">
+            <i class="ti ti-alert-triangle" aria-hidden="true"></i>
+            <span>Alertas</span>
+            <span class="bubble red">8</span>
+          </div>
+          
+          <div class="inner-tab" onclick="switchInner('tareas')" role="tab" aria-selected="false" tabindex="-1">
+            <i class="ti ti-checkbox" aria-hidden="true"></i>
+            <span>Tareas críticas</span>
+            <span class="bubble ora">7</span>
+          </div>
+          
+          <div class="inner-tab" onclick="switchInner('tickets')" role="tab" aria-selected="false" tabindex="-1">
+            <i class="ti ti-messages" aria-hidden="true"></i>
+            <span>Tickets abiertos</span>
+            <span class="bubble red">34</span>
+          </div>
+          
+          <div class="inner-tab" onclick="switchInner('disputas')" role="tab" aria-selected="false" tabindex="-1">
+            <i class="ti ti-shield-exclamation" aria-hidden="true"></i>
+            <span>Disputas</span>
+            <span class="bubble red">11</span>
+          </div>
+          
+          <div class="inner-tab" onclick="switchInner('pagos')" role="tab" aria-selected="false" tabindex="-1">
+            <i class="ti ti-credit-card" aria-hidden="true"></i>
+            <span>Pagos recientes</span>
+            <span class="bubble neutral">5</span>
+          </div>
+        </div>
+
+        <!-- 1.1 VIEW: KPIs -->
+        <div class="inner-view active" id="inner-kpis">
+          <div class="section-title" id="kpi-financial-title">KPIs financieros · Hoy</div>
+          <div class="kpi-grid">
+            <div class="card">
+              <div class="card-label">GMV periodo</div>
+              <div class="card-value" id="kpi-gmv-val">$48,320</div>
+              <div class="card-note green" id="kpi-gmv-note"><i class="ti ti-trending-up" aria-hidden="true"></i> +12% vs ayer</div>
+            </div>
+            <div class="card">
+              <div class="card-label">GMV este mes</div>
+              <div class="card-value">$312,850</div>
+              <div class="card-note red"><i class="ti ti-trending-down" aria-hidden="true"></i> -3% vs mes ant.</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Revenue periodo</div>
+              <div class="card-value green" id="kpi-revenue-val">$7,248</div>
+              <div class="card-note">Comisión 15%</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Revenue este mes</div>
+              <div class="card-value green" id="kpi-revenue-month-val">$46,928</div>
+              <div class="card-note green"><i class="ti ti-trending-up" aria-hidden="true"></i> +8%</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Dinero retenido</div>
+              <div class="card-value orange" id="kpi-held-val">$21,400</div>
+              <div class="card-note red">3 pagos +48h</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Payouts liberados</div>
+              <div class="card-value" id="kpi-payouts-val">$198,320</div>
+              <div class="card-note" id="kpi-payouts-note">Este mes</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Reembolsos</div>
+              <div class="card-value red" id="kpi-refunds-val">$4,180</div>
+              <div class="card-note red" id="kpi-refunds-note">+2 esta semana</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Payouts fallidos</div>
+              <div class="card-value red" id="kpi-failed-val">3</div>
+              <div class="card-note" id="kpi-failed-note">Requieren acción</div>
+            </div>
+          </div>
+
+          <div class="section-title" id="kpi-operational-title" style="margin-top: 16px;">KPIs operativos · Hoy</div>
+          <div class="kpi-grid">
+            <div class="card">
+              <div class="card-label">Solicitudes creadas</div>
+              <div class="card-value" id="kpi-requests-val">127</div>
+              <div class="card-note" id="kpi-requests-note">Flujo normal</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Servicios completados</div>
+              <div class="card-value green" id="kpi-completed-val">89</div>
+              <div class="card-note green" id="kpi-completed-note">70% conversión</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Cancelaciones</div>
+              <div class="card-value orange" id="kpi-cancelations-val">21</div>
+              <div class="card-note" id="kpi-cancelations-note">16.5% tasa</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Disputas abiertas</div>
+              <div class="card-value red" id="kpi-disputes-val">11</div>
+              <div class="card-note red" id="kpi-disputes-note">8.7% tasa ⚠</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Tickets abiertos</div>
+              <div class="card-value" id="kpi-tickets-val">34</div>
+              <div class="card-note red" id="kpi-tickets-note">Carga alta</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Proveedores activos</div>
+              <div class="card-value" id="kpi-providers-val">203</div>
+              <div class="card-note" id="kpi-providers-note">En ruta</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Ticket promedio</div>
+              <div class="card-value">$543</div>
+              <div class="card-note">MXN</div>
+            </div>
+            <div class="card">
+              <div class="card-label">T. Aceptación Prom.</div>
+              <div class="card-value">8.2m</div>
+              <div class="card-note green">Rápido</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1.2 VIEW: ALERTAS -->
+        <div class="inner-view" id="inner-alertas">
+          <div class="section-title">Interpretación automática · 8 alertas activas</div>
+          <div class="alerts-list">
+            <div class="alert-row critical">
+              <div class="alert-dot" aria-hidden="true"></div>
+              <div class="alert-body">
+                <div class="alert-title">Tasa de disputa por encima del umbral</div>
+                <div class="alert-msg">8.7% de disputas (umbral: 8%). Se detectan 3 casos relacionados con plomería en Cuauhtémoc.</div>
+              </div>
+            </div>
+            <div class="alert-row high">
+              <div class="alert-dot" aria-hidden="true"></div>
+              <div class="alert-body">
+                <div class="alert-title">Dinero retenido: $21,400 MXN sin liberar</div>
+                <div class="alert-msg">3 pagos llevan más de 48 horas retenidos en custodia. Revisar disputas antes de liberar.</div>
+              </div>
+            </div>
+            <div class="alert-row high">
+              <div class="alert-dot" aria-hidden="true"></div>
+              <div class="alert-body">
+                <div class="alert-title">Proveedor "EléctricistaRP" con 4 quejas en 7 días</div>
+                <div class="alert-msg">Múltiples clientes reportan llegada tardía, malos tratos y cobros fuera de cotización.</div>
+              </div>
+            </div>
+            <div class="alert-row high">
+              <div class="alert-dot" aria-hidden="true"></div>
+              <div class="alert-body">
+                <div class="alert-title">3 payouts fallidos pendientes</div>
+                <div class="alert-msg">Falló transferencia SPEI para proveedores ID #P-1042, #P-1089, #P-1103. CLABE inválida.</div>
+              </div>
+            </div>
+            <div class="alert-row medium">
+              <div class="alert-dot" aria-hidden="true"></div>
+              <div class="alert-body">
+                <div class="alert-title">Plomería: tasa de cancelación 31% esta semana</div>
+                <div class="alert-msg">Muy por encima del promedio habitual (16%). Probable escasez de oferta activa en zona norte.</div>
+              </div>
+            </div>
+            <div class="alert-row medium">
+              <div class="alert-dot" aria-hidden="true"></div>
+              <div class="alert-body">
+                <div class="alert-title">7 servicios urgentes sin proveedor asignado</div>
+                <div class="alert-msg">Categoría: eléctrico y plomería. Zonas: Iztapalapa, Ecatepec.</div>
+              </div>
+            </div>
+            <div class="alert-row medium">
+              <div class="alert-dot" aria-hidden="true"></div>
+              <div class="alert-body">
+                <div class="alert-title">Storage falló al subir evidencia en 2 disputas</div>
+                <div class="alert-msg">Error 503 en Firebase Storage · disputas #D-0089 y #D-0091 bloqueadas temporalmente.</div>
+              </div>
+            </div>
+            <div class="alert-row low">
+              <div class="alert-dot" aria-hidden="true"></div>
+              <div class="alert-body">
+                <div class="alert-title">Carga de soporte alta: 34 tickets abiertos</div>
+                <div class="alert-msg">Umbral operativo normal: 20. Considerar asignación adicional de agentes de soporte.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1.3 VIEW: TAREAS CRÍTICAS -->
+        <div class="inner-view" id="inner-tareas">
+          <div class="section-title">Tareas críticas · Atención requerida · 7 abiertas</div>
+          <div class="tasks-list">
+            
+            <div class="task-row critical" onclick="switchPage('soporte'); selectCase('D-0089');">
+              <span class="task-badge critical">Crítica</span>
+              <div class="task-body">
+                <div class="task-title">Disputa activa sin evidencia — $3,200 retenidos</div>
+                <div class="task-desc">Solicitud #SRV-4421 · Cliente reporta trabajo incompleto. Proveedor no subió fotos. Evidencia requerida por sistema.</div>
+                <div class="task-meta">
+                  <span class="task-chip"><i class="ti ti-user" aria-hidden="true"></i> user_9823</span>
+                  <span class="task-chip"><i class="ti ti-tool" aria-hidden="true"></i> EléctricistaRP</span>
+                  <span class="task-chip"><i class="ti ti-clock" aria-hidden="true"></i> Hace 2 días</span>
+                  <span class="task-chip"><i class="ti ti-coin" aria-hidden="true"></i> $3,200 MXN</span>
+                </div>
+              </div>
+              <span class="task-action">Gestionar caso →</span>
+            </div>
+
+            <div class="task-row critical" onclick="switchPage('soporte'); selectCase('TKT-0312');">
+              <span class="task-badge critical">Crítica</span>
+              <div class="task-body">
+                <div class="task-title">Payout fallido · CLABE inválida · $2,850 retenidos</div>
+                <div class="task-desc">Proveedor #P-1042 tiene CLABE bancaria inválida. El payout no se pudo liberar por SPEI.</div>
+                <div class="task-meta">
+                  <span class="task-chip"><i class="ti ti-tool" aria-hidden="true"></i> PlomeroEfraín (#P-1042)</span>
+                  <span class="task-chip"><i class="ti ti-clock" aria-hidden="true"></i> Hace 3 días</span>
+                  <span class="task-chip"><i class="ti ti-coin" aria-hidden="true"></i> $2,850 MXN</span>
+                </div>
+              </div>
+              <span class="task-action">Contactar proveedor →</span>
+            </div>
+
+            <div class="task-row high" onclick="switchPage('marketplace')">
+              <span class="task-badge high">Alta</span>
+              <div class="task-body">
+                <div class="task-title">Proveedor con múltiples quejas · Riesgo de suspensión</div>
+                <div class="task-desc">EléctricistaRP acumula 4 quejas en 7 días: cobro excesivo x2, llegada tardía x1, trabajo incompleto x1. Calificación: 2.1/5.</div>
+                <div class="task-meta">
+                  <span class="task-chip"><i class="ti ti-tool" aria-hidden="true"></i> EléctricistaRP</span>
+                  <span class="task-chip"><i class="ti ti-clock" aria-hidden="true"></i> Último reporte: hace 6h</span>
+                </div>
+              </div>
+              <span class="task-action">Revisar perfil →</span>
+            </div>
+
+            <div class="task-row high" onclick="switchPage('marketplace')">
+              <span class="task-badge high">Alta</span>
+              <div class="task-body">
+                <div class="task-title">7 servicios urgentes sin cobertura de proveedor</div>
+                <div class="task-desc">Solicitudes urgentes en Iztapalapa y Ecatepec sin proveedor disponible. Eléctrico, plomería. Riesgo alto de cancelación.</div>
+                <div class="task-meta">
+                  <span class="task-chip"><i class="ti ti-map-pin" aria-hidden="true"></i> Iztapalapa / Ecatepec</span>
+                  <span class="task-chip"><i class="ti ti-clock" aria-hidden="true"></i> Más antigua: hace 45m</span>
+                </div>
+              </div>
+              <span class="task-action">Asignar manualmente →</span>
+            </div>
+
+            <div class="task-row high" onclick="switchPage('soporte'); selectCase('D-0091');">
+              <span class="task-badge high">Alta</span>
+              <div class="task-body">
+                <div class="task-title">Reembolso solicitado por cliente · $1,500</div>
+                <div class="task-desc">Solicitud #SRV-4380. Cliente solicita reembolso total. Proveedor marcó "en ruta" sin llegar al domicilio.</div>
+                <div class="task-meta">
+                  <span class="task-chip"><i class="ti ti-user" aria-hidden="true"></i> user_7041</span>
+                  <span class="task-chip"><i class="ti ti-coin" aria-hidden="true"></i> $1,500 MXN</span>
+                  <span class="task-chip"><i class="ti ti-clock" aria-hidden="true"></i> Hace 18h</span>
+                </div>
+              </div>
+              <span class="task-action">Iniciar reembolso →</span>
+            </div>
+
+            <div class="task-row medium">
+              <span class="task-badge medium">Media</span>
+              <div class="task-body">
+                <div class="task-title">Proveedor pendiente de verificación · 3 días sin subir datos</div>
+                <div class="task-desc">PintorMex PRO completó onboarding pero no ha subido documentos de identidad. Solicitudes de trabajo bloqueadas.</div>
+                <div class="task-meta">
+                  <span class="task-chip"><i class="ti ti-tool" aria-hidden="true"></i> PintorMex PRO</span>
+                  <span class="task-chip"><i class="ti ti-clock" aria-hidden="true"></i> Hace 3 días</span>
+                </div>
+              </div>
+              <span class="task-action">Enviar recordatorio →</span>
+            </div>
+
+            <div class="task-row medium" onclick="switchPage('soporte'); selectCase('D-0089');">
+              <span class="task-badge medium">Media</span>
+              <div class="task-body">
+                <div class="task-title">Error de Storage en evidencia de disputa #D-0089</div>
+                <div class="task-desc">Firebase Storage retornó error 503 al subir 3 fotos. Disputa no puede cerrarse sin evidencia en expediente.</div>
+                <div class="task-meta">
+                  <span class="task-chip"><i class="ti ti-bug" aria-hidden="true"></i> Módulo: storage</span>
+                  <span class="task-chip"><i class="ti ti-clock" aria-hidden="true"></i> Hace 5h</span>
+                </div>
+              </div>
+              <span class="task-action">Ver log de error →</span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 1.4 VIEW: TICKETS ABIERTOS -->
+        <div class="inner-view" id="inner-tickets">
+          <div class="section-title">Tickets abiertos · 34 en total</div>
+          <div class="alerts-list">
+            
+            <div class="ticket-row critical">
+              <div class="ticket-badge-col">
+                <div class="task-badge critical">Crítica</div>
+                <div class="ticket-num">D-0089</div>
+              </div>
+              <div class="ticket-body">
+                <div class="ticket-title">Disputa · eléctrico · $3,200 retenidos · evidencia faltante</div>
+                <div class="ticket-sub">user_9823 vs EléctricistaRP · SRV-4421 · Hace 2 días · <strong>SLA vencido</strong></div>
+                <div class="ticket-actions">
+                  <button class="tact primary" onclick="switchPage('soporte'); selectCase('D-0089');">Gestionar en soporte vivo</button>
+                  <button class="tact" onclick="openResolution()">Resolver caso</button>
+                  <button class="tact" onclick="alert('Escalado a Founder')">Escalar</button>
+                </div>
+              </div>
+              <span class="status-pill hold">En revisión</span>
+            </div>
+
+            <div class="ticket-row critical">
+              <div class="ticket-badge-col">
+                <div class="task-badge critical">Crítica</div>
+                <div class="ticket-num">TKT-0312</div>
+              </div>
+              <div class="ticket-body">
+                <div class="ticket-title">Payout fallido · $2,850 · CLABE inválida · P-1042</div>
+                <div class="ticket-sub">Sistema automático · Hace 3 días · <strong>SLA vencido</strong></div>
+                <div class="ticket-actions">
+                  <button class="tact primary" onclick="switchPage('soporte'); selectCase('TKT-0312');">Solicitar CLABE</button>
+                  <button class="tact" onclick="alert('SPEI Reintentado exitosamente.')">Reintentar SPEI</button>
+                </div>
+              </div>
+              <span class="status-pill err">Nuevo</span>
+            </div>
+
+            <div class="ticket-row high">
+              <div class="ticket-badge-col">
+                <div class="task-badge high">Alta</div>
+                <div class="ticket-num">D-0091</div>
+              </div>
+              <div class="ticket-body">
+                <div class="ticket-title">Disputa · plomería · $1,500 · reembolso solicitado</div>
+                <div class="ticket-sub">user_7041 vs Plomero247 · SRV-4380 · Hace 18h</div>
+                <div class="ticket-actions">
+                  <button class="tact primary" onclick="switchPage('soporte'); selectCase('D-0091');">Autorizar Reembolso</button>
+                  <button class="tact" onclick="openResolution()">Resolver disputa</button>
+                </div>
+              </div>
+              <span class="status-pill warn">Esp. proveedor</span>
+            </div>
+
+            <div class="ticket-row high">
+              <div class="ticket-badge-col">
+                <div class="task-badge high">Alta</div>
+                <div class="ticket-num">TKT-0309</div>
+              </div>
+              <div class="ticket-body">
+                <div class="ticket-title">Queja cliente · cobro excesivo · EléctricistaRP</div>
+                <div class="ticket-sub">user_5512 · Cotización original: $800 → Cobrado final: $1,400 · Hace 1 día</div>
+                <div class="ticket-actions">
+                  <button class="tact primary" onclick="switchPage('soporte'); selectCase('TKT-0309');">Verificar Caso</button>
+                  <button class="tact" onclick="alert('Alerta enviada al proveedor.')">Advertir proveedor</button>
+                </div>
+              </div>
+              <span class="status-pill err">Nuevo</span>
+            </div>
+
+            <div class="ticket-row medium">
+              <div class="ticket-badge-col">
+                <div class="task-badge medium">Media</div>
+                <div class="ticket-num">TKT-0301</div>
+              </div>
+              <div class="ticket-body">
+                <div class="ticket-title">Bug · Android · pantalla de pago se congela</div>
+                <div class="ticket-sub">user_3892 · v2.4.1 · Android 14 · Hace 8h</div>
+                <div class="ticket-actions">
+                  <button class="tact primary" onclick="switchPage('soporte'); selectCase('TKT-0301');">Ver logs de Stripe</button>
+                  <button class="tact" onclick="switchPage('salud')">Escalar a Ingeniería</button>
+                </div>
+              </div>
+              <span class="status-pill warn">En revisión</span>
+            </div>
+
+            <div class="ticket-row medium">
+              <div class="ticket-badge-col">
+                <div class="task-badge medium">Media</div>
+                <div class="ticket-num">TKT-0298</div>
+              </div>
+              <div class="ticket-body">
+                <div class="ticket-title">Evidencia faltante · disputa #D-0085</div>
+                <div class="ticket-sub">Proveedor Plomero247 · SRV-4310 · Hace 4 días · <strong>SLA vencido</strong></div>
+                <div class="ticket-actions">
+                  <button class="tact primary" onclick="switchPage('soporte'); selectCase('TKT-0298');">Cerrar caso</button>
+                  <button class="tact" onclick="requestEvidence()">Forzar Solicitud</button>
+                </div>
+              </div>
+              <span class="status-pill hold">Esp. proveedor</span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 1.5 VIEW: DISPUTAS -->
+        <div class="inner-view" id="inner-disputas">
+          <div class="section-title">Disputas abiertas · 11 en total · $8,330 en juego</div>
+          <div class="table-container">
+            <table class="mini-table">
+              <thead>
+                <tr>
+                  <th>ID Disputa</th>
+                  <th>Categoría</th>
+                  <th>Cliente</th>
+                  <th>Proveedor</th>
+                  <th>Monto</th>
+                  <th>Evidencia</th>
+                  <th>Antigüedad</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr onclick="switchPage('soporte'); selectCase('D-0089');" style="cursor:pointer">
+                  <td style="font-family: var(--font-mono); font-size:11px">D-0089</td>
+                  <td>Eléctrico</td>
+                  <td class="muted">María García (user_9823)</td>
+                  <td class="muted">EléctricistaRP</td>
+                  <td>$3,200</td>
+                  <td><span class="status-pill err">Faltante (503)</span></td>
+                  <td style="color:var(--c-red)">2 días</td>
+                  <td><span class="status-pill hold">En revisión</span></td>
+                </tr>
+                <tr onclick="switchPage('soporte'); selectCase('D-0091');" style="cursor:pointer">
+                  <td style="font-family: var(--font-mono); font-size:11px">D-0091</td>
+                  <td>Plomería</td>
+                  <td class="muted">Roberto Pérez (user_7041)</td>
+                  <td class="muted">Plomero247</td>
+                  <td>$1,500</td>
+                  <td><span class="status-pill ok">Completa (C)</span></td>
+                  <td style="color:var(--c-orange)">18h</td>
+                  <td><span class="status-pill warn">Esp. proveedor</span></td>
+                </tr>
+                <tr onclick="switchPage('soporte'); selectCase('TKT-0298');" style="cursor:pointer">
+                  <td style="font-family: var(--font-mono); font-size:11px">D-0085</td>
+                  <td>Plomería</td>
+                  <td class="muted">Ana Beltrán (user_2812)</td>
+                  <td class="muted">Plomero247</td>
+                  <td>$890</td>
+                  <td><span class="status-pill warn">Parcial</span></td>
+                  <td style="color:var(--c-red)">4 días</td>
+                  <td><span class="status-pill warn">Esp. cliente</span></td>
+                </tr>
+                <tr>
+                  <td style="font-family: var(--font-mono); font-size:11px">D-0083</td>
+                  <td>Pintura</td>
+                  <td class="muted">user_5503</td>
+                  <td class="muted">ServicioRapido</td>
+                  <td>$2,100</td>
+                  <td><span class="status-pill ok">Completa</span></td>
+                  <td class="muted">5 días</td>
+                  <td><span class="status-pill hold">En revisión</span></td>
+                </tr>
+                <tr>
+                  <td style="font-family: var(--font-mono); font-size:11px">D-0081</td>
+                  <td>Eléctrico</td>
+                  <td class="muted">user_9001</td>
+                  <td class="muted">TechElec MX</td>
+                  <td>$640</td>
+                  <td><span class="status-pill ok">Completa</span></td>
+                  <td class="muted">6 días</td>
+                  <td><span class="status-pill warn">Esp. cliente</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 1.6 VIEW: PAGOS RECIENTES -->
+        <div class="inner-view" id="inner-pagos">
+          <div class="section-title">Pagos recientes · Últimas 24 horas</div>
+          <div class="table-container">
+            <table class="mini-table">
+              <thead>
+                <tr>
+                  <th>ID Pago</th>
+                  <th>Solicitud</th>
+                  <th>Cliente</th>
+                  <th>Proveedor</th>
+                  <th>Monto Bruto</th>
+                  <th>Comisión Pronto</th>
+                  <th>Proveedor Recibe</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-family: var(--font-mono); font-size:11px">PMT-8821</td>
+                  <td style="font-family: var(--font-mono); font-size:11px">SRV-4431</td>
+                  <td class="muted">user_3312</td>
+                  <td class="muted">PlomeroEfraín</td>
+                  <td>$680</td>
+                  <td>$102</td>
+                  <td style="color: var(--c-green)">$578</td>
+                  <td><span class="status-pill ok">Capturado</span></td>
+                </tr>
+                <tr onclick="switchPage('soporte'); selectCase('D-0089');" style="cursor:pointer">
+                  <td style="font-family: var(--font-mono); font-size:11px">PMT-8820</td>
+                  <td style="font-family: var(--font-mono); font-size:11px">SRV-4421</td>
+                  <td class="muted">María García</td>
+                  <td class="muted">EléctricistaRP</td>
+                  <td>$3,200</td>
+                  <td>$480</td>
+                  <td style="color: var(--c-orange)">Retenido</td>
+                  <td><span class="status-pill hold">Retenido</span></td>
+                </tr>
+                <tr onclick="switchPage('soporte'); selectCase('D-0091');" style="cursor:pointer">
+                  <td style="font-family: var(--font-mono); font-size:11px">PMT-8819</td>
+                  <td style="font-family: var(--font-mono); font-size:11px">SRV-4380</td>
+                  <td class="muted">Roberto Pérez</td>
+                  <td class="muted">Plomero247</td>
+                  <td>$1,500</td>
+                  <td>$225</td>
+                  <td style="color: var(--c-orange)">Retenido</td>
+                  <td><span class="status-pill warn">En disputa</span></td>
+                </tr>
+                <tr>
+                  <td style="font-family: var(--font-mono); font-size:11px">PMT-8818</td>
+                  <td style="font-family: var(--font-mono); font-size:11px">SRV-4418</td>
+                  <td class="muted">user_4401</td>
+                  <td class="muted">TechElec MX</td>
+                  <td>$420</td>
+                  <td>$63</td>
+                  <td style="color: var(--c-green)">$357</td>
+                  <td><span class="status-pill ok">Capturado</span></td>
+                </tr>
+                <tr onclick="switchPage('soporte'); selectCase('TKT-0312');" style="cursor:pointer">
+                  <td style="font-family: var(--font-mono); font-size:11px">PMT-8817</td>
+                  <td style="font-family: var(--font-mono); font-size:11px">SRV-4415</td>
+                  <td class="muted">user_2190</td>
+                  <td class="muted">PlomeroEfraín</td>
+                  <td style="color: var(--c-red)">$950</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td><span class="status-pill err">Fallido (SPEI)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ══════════════════════════════════════
+           PAGE 2: SOPORTE VIVO (3-COLUMN INTERACTIVE)
+           ══════════════════════════════════════ -->
+      <div class="page" id="page-soporte">
+        <div class="support-layout">
+          
+          <!-- COLUMN 1: CASES QUEUE -->
+          <aside class="queue">
+            <div class="queue-head">
+              <h3>Soporte vivo</h3>
+              <p>34 casos abiertos · 4 críticos</p>
+              
+              <div class="periods">
+                <button class="active" onclick="filterPeriod(this, 'Hoy')">Hoy</button>
+                <button onclick="filterPeriod(this, '7 días')">7 días</button>
+                <button onclick="filterPeriod(this, 'Mes')">Mes</button>
+              </div>
+              
+              <div class="mini-kpis">
+                <div class="mini">
+                  <strong>34</strong>
+                  <span>Abiertos</span>
+                </div>
+                <div class="mini">
+                  <strong>$18.7k</strong>
+                  <span>Custodia</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="queues" role="group" aria-label="Filtrar cola">
+              <button class="active" onclick="filterQueue(this, 'Urgentes')">Urgentes</button>
+              <button onclick="filterQueue(this, 'Pendientes')">Pendientes</button>
+              <button onclick="filterQueue(this, 'Pagos')">Pagos</button>
+            </div>
+            
+            <!-- Dynamic ID / Case Search Bar -->
+            <div class="queue-search">
+              <i class="ti ti-search" aria-hidden="true"></i>
+              <input type="text" id="queue-search-input" placeholder="Buscar ID, cliente o tipo..." oninput="handleQueueSearch()" aria-label="Buscar casos por ID o palabra clave">
+            </div>
+            
+            <div class="case-list" role="tablist" aria-orientation="vertical">
+              <!-- Dynamically populated by app.js -->
+            </div>
+          </aside>
+
+          <!-- COLUMN 2: CHAT WORKSPACE -->
+          <section class="case-main" aria-label="Área de resolución activa">
+            
+            <!-- Active Case Header Bar -->
+            <div class="case-bar">
+              <!-- Dynamically populated -->
+            </div>
+            
+            <!-- Money Strip Ribbon -->
+            <div class="money-strip">
+              <!-- Dynamically populated -->
+            </div>
+            
+            <!-- Case Evidence Box -->
+            <div class="evidence">
+              <div class="ev-title">Evidencia en expediente</div>
+              <div class="ev-row">
+                <!-- Dynamically populated -->
+              </div>
+              <div class="ev-actions">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+            
+            <!-- Active Chat Conversation -->
+            <div class="chat" id="chat-area" aria-live="polite">
+              <!-- Dynamically populated -->
+            </div>
+            
+            <!-- Compose Text Area -->
+            <div class="compose">
+              
+              <!-- Asistente IA Unified Collapsible Panel -->
+              <div class="ai-assistant-panel hidden" id="ai-assistant-container">
+                <div class="ai-assistant-header" onclick="toggleAiAssistant()">
+                  <div class="ai-header-left">
+                    <span class="ai-sparkle">✦</span>
+                    <span class="ai-title">Asistente IA</span>
+                    <span class="ai-pill" id="ai-assistant-pill">Recomendación Lista</span>
+                  </div>
+                  <div class="ai-header-right">
+                    <i class="ti ti-chevron-down" id="ai-assistant-chevron"></i>
+                  </div>
+                </div>
+                
+                <div class="ai-assistant-body hidden" id="ai-assistant-body">
+                  <!-- Recommendation Section -->
+                  <div class="ai-section recommendation-sec">
+                    <div class="ai-sec-badge">Recomendación de Acción</div>
+                    <div class="ai-sec-content">
+                      <strong id="ai-rec-action"><!-- Populate dynamically --></strong>
+                      <p id="ai-rec-desc"><!-- Populate dynamically --></p>
+                    </div>
+                    <div class="ai-sec-actions">
+                      <button class="btn-sm primary" onclick="openResolution()"><i class="ti ti-gavel" aria-hidden="true"></i> Resolver caso</button>
+                    </div>
+                  </div>
+                  
+                  <!-- Separator Line -->
+                  <div class="ai-divider"></div>
+                  
+                  <!-- Draft Section -->
+                  <div class="ai-section draft-sec">
+                    <div class="ai-sec-badge">Borrador sugerido de respuesta</div>
+                    <div class="ai-sec-content">
+                      <p id="ai-draft-text" class="ai-draft-p"><!-- Populate dynamically --></p>
+                    </div>
+                    <div class="ai-sec-actions">
+                      <button class="small-btn blue" onclick="useDraft()"><i class="ti ti-check" aria-hidden="true"></i> Insertar borrador</button>
+                      <button class="small-btn" onclick="editDraft()"><i class="ti ti-edit" aria-hidden="true"></i> Editar</button>
+                      <button class="small-btn" onclick="regenerateDraft()"><i class="ti ti-rotate" aria-hidden="true"></i> Alternativa</button>
+                      <button class="small-btn red" onclick="toggleAiAssistant(false)"><i class="ti ti-eye-off" aria-hidden="true"></i> Ocultar</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="targets">
+                <button class="active" onclick="setTarget(this,'Cliente')">Cliente</button>
+                <button onclick="setTarget(this,'Proveedor')">Proveedor</button>
+                <button onclick="setTarget(this,'Ambos')">Ambos</button>
+                <button onclick="setTarget(this,'Nota interna')">Nota interna</button>
+                
+                <!-- Small AI Assistant Toggle Button (active class removed to stay collapsed by default) -->
+                <button class="ai-toggle-btn" id="composer-ai-toggle" onclick="toggleAiAssistant()" style="margin-left: auto; display: flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 6px; cursor: pointer;">
+                  <span class="ai-sparkle">✦</span> Asistente IA
+                </button>
+              </div>
+
+              <!-- Visual Quick Mediation Macros Bar -->
+              <div class="macros-bar" style="display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: rgba(255, 107, 0, 0.05); border-bottom: 1px solid var(--c-border); font-size: 11px;">
+                <span style="font-weight: 700; color: var(--c-orange); display: flex; align-items: center; gap: 4px;">
+                  <i class="ti ti-bolt"></i> Macros Rápidos (1-Clic):
+                </span>
+                <button class="macro-chip-btn" onclick="applyQuickMacro('reembolso50')" title="Aplica 50% de reembolso parcial y notifica de inmediato.">⚡ Reembolso 50%</button>
+                <button class="macro-chip-btn" onclick="applyQuickMacro('reembolso100')" title="Aplica 100% de reembolso total y notifica de inmediato.">⚡ Reembolso 100%</button>
+                <button class="macro-chip-btn" onclick="applyQuickMacro('liberar')" title="Rechaza la disputa, libera el 100% al proveedor y notifica de inmediato.">⚡ Liberar Proveedor</button>
+                <span style="margin-left: auto; color: var(--c-text-muted); font-size: 10px; display: flex; align-items: center; gap: 3px;">
+                  <i class="ti ti-keyboard"></i> Tip: Escribe <code style="font-family: var(--font-mono); background: var(--c-border); padding: 1px 3px; border-radius: 3px;">/reembolso50</code> en el chat
+                </span>
+              </div>
+
+              <div class="compose-row">
+                <textarea id="compose-text" placeholder="Escribe tu respuesta oficial para el cliente..."></textarea>
+                <button class="send" onclick="sendMessage()">Enviar</button>
+              </div>
+              <div class="compose-tools">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+
+          </section>
+
+          <!-- COLUMN 3: INFORMATION METADATA SIDEBAR -->
+          <aside class="info">
+            <!-- Dynamically populated by app.js -->
+          </aside>
+
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════
+           PAGE 2.5: MAPA DE OPERACIÓN (CDMX VIEW)
+           ══════════════════════════════════════ -->
+      <div class="page" id="page-mapa">
+        <div class="page-content">
+          <div class="map-view-header">
+            <div class="section-title">Mapa de Incidentes Operativos y Disputas · CDMX</div>
+            <div class="map-filters-container">
+              <div class="map-legend">
+                <span class="legend-item"><span class="dot red"></span> Disputas/Quejas</span>
+                <span class="legend-item"><span class="dot orange"></span> Bugs/SPEI</span>
+                <span class="legend-item"><span class="dot green"></span> Exitosos</span>
+                <span class="legend-item"><span class="dot blue"></span> Consultas</span>
+              </div>
+              <div class="map-filters">
+                <button class="map-filter-btn active" id="map-filter-all" onclick="filterMapPins('all')">Ver Todos</button>
+                <button class="map-filter-btn" id="map-filter-red" onclick="filterMapPins('red')"><span class="dot red"></span> Problemas (Rojo)</button>
+                <button class="map-filter-btn" id="map-filter-green" onclick="filterMapPins('green')"><span class="dot green"></span> Buenos (Verde)</button>
+                <button class="map-filter-btn" id="map-filter-others" onclick="filterMapPins('others')"><span class="dot orange"></span> Bugs/Consultas</button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="map-container-wrapper">
+            <div class="cdmx-map" id="cdmx-map-canvas" style="position: relative;">
+              
+              <!-- Zoomable Map Content Container -->
+              <div class="map-zoom-content" id="cdmx-map-zoom-content" style="width: 100%; height: 100%; position: absolute; top: 0; left: 0; transform-origin: center center; transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);">
+                
+                <!-- SVG Grid Background -->
+                <svg class="map-grid-bg" width="100%" height="100%">
+                  <defs>
+                    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(138, 43, 226, 0.04)" stroke-width="1"/>
+                    </pattern>
+                  </defs>
+                  <rect width="100%" height="100%" fill="url(#grid)" />
+                </svg>
+                
+                <!-- Interactive Map Pins -->
+                
+                <!-- Roma Norte (D-0089) -->
+                <div class="map-pin red pulse cluster-grp-cuauhtemoc" style="top: 42%; left: 38%;" onclick="openCaseFromMap('D-0089', event)">
+                  <i class="ti ti-map-pin"></i>
+                  <span class="pin-label">Roma Norte</span>
+                  <div class="map-tooltip">
+                    <h4>Roma Norte · D-0089</h4>
+                    <p><strong>Tipo:</strong> Disputa Eléctrica</p>
+                    <p><strong>Estado:</strong> En revisión (SLA Vencido)</p>
+                    <p><strong>Detalle:</strong> Cliente reclama contactos sin instalar.</p>
+                    <small>Haz clic para abrir popup ↗</small>
+                  </div>
+                </div>
+                
+                <!-- Centro Histórico (D-0091) -->
+                <div class="map-pin red pulse cluster-grp-cuauhtemoc" style="top: 32%; left: 45%;" onclick="openCaseFromMap('D-0091', event)">
+                  <i class="ti ti-map-pin"></i>
+                  <span class="pin-label">Centro Histórico</span>
+                  <div class="map-tooltip">
+                    <h4>Centro Histórico · D-0091</h4>
+                    <p><strong>Tipo:</strong> Disputa Plomería</p>
+                    <p><strong>Estado:</strong> Esp. proveedor (En tiempo)</p>
+                    <p><strong>Detalle:</strong> Inasistencia del plomero.</p>
+                    <small>Haz clic para abrir popup ↗</small>
+                  </div>
+                </div>
+                
+                <!-- Lomas de Chapultepec (TKT-0309) -->
+                <div class="map-pin red pulse cluster-grp-poniente" style="top: 38%; left: 20%;" onclick="openCaseFromMap('TKT-0309', event)">
+                  <i class="ti ti-map-pin"></i>
+                  <span class="pin-label">Lomas de Chapultepec</span>
+                  <div class="map-tooltip">
+                    <h4>Lomas Chapultepec · TKT-0309</h4>
+                    <p><strong>Tipo:</strong> Queja por Sobrecosto</p>
+                    <p><strong>Estado:</strong> Nuevo (Alta Prioridad)</p>
+                    <p><strong>Detalle:</strong> Electricista cobró $1,400 en lugar de $800.</p>
+                    <small>Haz clic para abrir popup ↗</small>
+                  </div>
+                </div>
+
+                <!-- Iztapalapa (TKT-0312) -->
+                <div class="map-pin orange pulse" style="top: 62%; left: 72%;" onclick="openCaseFromMap('TKT-0312', event)">
+                  <i class="ti ti-map-pin"></i>
+                  <span class="pin-label">Iztapalapa</span>
+                  <div class="map-tooltip">
+                    <h4>Iztapalapa · TKT-0312</h4>
+                    <p><strong>Tipo:</strong> Payout Fallido</p>
+                    <p><strong>Estado:</strong> Nuevo (BBVA SPEI error)</p>
+                    <p><strong>Detalle:</strong> Transferencia rebotada por CLABE inválida.</p>
+                    <small>Haz clic para abrir popup ↗</small>
+                  </div>
+                </div>
+                
+                <!-- Condesa (TKT-0301) -->
+                <div class="map-pin orange cluster-grp-cuauhtemoc" style="top: 48%; left: 32%;" onclick="openCaseFromMap('TKT-0301', event)">
+                  <i class="ti ti-map-pin"></i>
+                  <span class="pin-label">Condesa</span>
+                  <div class="map-tooltip">
+                    <h4>Condesa · TKT-0301</h4>
+                    <p><strong>Tipo:</strong> Bug Plataforma</p>
+                    <p><strong>Estado:</strong> En revisión (Media)</p>
+                    <p><strong>Detalle:</strong> Pantalla de pago Stripe en blanco en Android 14.</p>
+                    <small>Haz clic para abrir popup ↗</small>
+                  </div>
+                </div>
+                
+                <!-- Coyoacán (D-0084) -->
+                <div class="map-pin green cluster-grp-sur" style="top: 72%; left: 45%;" onclick="openCaseFromMap('D-0084', event)">
+                  <i class="ti ti-map-pin"></i>
+                  <span class="pin-label">Coyoacán Centro</span>
+                  <div class="map-tooltip">
+                    <h4>Coyoacán · D-0084</h4>
+                    <p><strong>Tipo:</strong> Disputa Limpieza</p>
+                    <p><strong>Estado:</strong> Resuelto (Concluido)</p>
+                    <p><strong>Detalle:</strong> Reembolso 50% por alfombra manchada.</p>
+                    <small>Haz clic para abrir popup ↗</small>
+                  </div>
+                </div>
+                
+                <!-- Benito Juárez / Del Valle (CHAT-4821) -->
+                <div class="map-pin blue" style="top: 56%; left: 38%;" onclick="openCaseFromMap('CHAT-4821', event)">
+                  <i class="ti ti-map-pin"></i>
+                  <span class="pin-label">Colonia Del Valle</span>
+                  <div class="map-tooltip">
+                    <h4>Del Valle · CHAT-4821</h4>
+                    <p><strong>Tipo:</strong> Soporte General</p>
+                    <p><strong>Estado:</strong> Consulta de Tarifa</p>
+                    <p><strong>Detalle:</strong> Cliente pregunta si recargo dominical es válido.</p>
+                    <small>Haz clic para abrir popup ↗</small>
+                  </div>
+                </div>
+                
+                <!-- Santa Fe (Exitoso) -->
+                <div class="map-pin green cluster-grp-poniente" style="top: 58%; left: 12%;" onclick="openCaseFromMap('santa-fe', event)">
+                  <i class="ti ti-map-pin"></i>
+                  <span class="pin-label">Santa Fe Portal</span>
+                  <div class="map-tooltip">
+                    <h4>Santa Fe · Portal</h4>
+                    <p><strong>Estado:</strong> Servicio Completado con Éxito</p>
+                    <p><strong>Categoría:</strong> Cerrajería</p>
+                    <p><strong>Satisfacción:</strong> 5.0 ★ (Proveedor verificado)</p>
+                    <small>Haz clic para abrir popup ↗</small>
+                  </div>
+                </div>
+
+                <!-- Narvarte (Exitoso) -->
+                <div class="map-pin green cluster-grp-sur" style="top: 51%; left: 46%;" onclick="openCaseFromMap('narvarte', event)">
+                  <i class="ti ti-map-pin"></i>
+                  <span class="pin-label">Narvarte</span>
+                  <div class="map-tooltip">
+                    <h4>Narvarte Poniente</h4>
+                    <p><strong>Estado:</strong> Servicio Completado con Éxito</p>
+                    <p><strong>Categoría:</strong> Plomería</p>
+                    <p><strong>Satisfacción:</strong> 4.8 ★ (Proveedor activo)</p>
+                    <small>Haz clic para abrir popup ↗</small>
+                  </div>
+                </div>
+                
+                <!-- Polanco (Exitoso) -->
+                <div class="map-pin green cluster-grp-poniente" style="top: 36%; left: 28%;" onclick="openCaseFromMap('polanco', event)">
+                  <i class="ti ti-map-pin"></i>
+                  <span class="pin-label">Polanco Chapultepec</span>
+                  <div class="map-tooltip">
+                    <h4>Polanco IV Sección</h4>
+                    <p><strong>Estado:</strong> Servicio Completado con Éxito</p>
+                    <p><strong>Categoría:</strong> Jardinería</p>
+                    <p><strong>Satisfacción:</strong> 4.9 ★ (Match en 2 minutos)</p>
+                    <small>Haz clic para abrir popup ↗</small>
+                  </div>
+                </div>
+                
+                <!-- Map Clustered Nodes Overlay (Inside zoomable content to scale nicely) -->
+                
+                <!-- Cluster Cuauhtémoc (Roma, Condesa, Centro Histórico) -->
+                <div class="map-cluster-node color-orange" id="cluster-cuauhtemoc" style="top: 40%; left: 38%;" onclick="expandClusterNode('cuauhtemoc', event)">
+                  <span class="cluster-label">Cuauhtémoc Centro</span>
+                  <span class="cluster-count">3</span>
+                </div>
+                
+                <!-- Cluster Sur (Coyoacán, Narvarte) -->
+                <div class="map-cluster-node color-green" id="cluster-sur" style="top: 61%; left: 45%;" onclick="expandClusterNode('sur', event)">
+                  <span class="cluster-label">Zona Sur</span>
+                  <span class="cluster-count">2</span>
+                </div>
+                
+                <!-- Cluster Poniente (Lomas, Santa Fe, Polanco) -->
+                <div class="map-cluster-node" id="cluster-poniente" style="top: 42%; left: 20%;" onclick="expandClusterNode('poniente', event)">
+                  <span class="cluster-label">Zona Poniente</span>
+                  <span class="cluster-count">3</span>
+                </div>
+
+              </div>
+
+              <!-- Floating Map Controls Overlay (Stays fixed relative to map borders) -->
+              <div class="map-controls-panel">
+                <button class="map-control-btn" onclick="zoomMap(1, event)" aria-label="Acercar mapa">+</button>
+                <button class="map-control-btn" onclick="zoomMap(-1, event)" aria-label="Alejar mapa">-</button>
+                <button class="map-control-btn active" id="map-cluster-toggle-btn" onclick="toggleClustering(event)" title="Alternar Agrupamiento (Clusters)">
+                  <i class="ti ti-box-multiple"></i>
+                </button>
+                <button class="map-control-btn" onclick="resetMap(event)" title="Restaurar Vista Original">
+                  <i class="ti ti-focus-2"></i>
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════
+           PAGE 3: DINERO (FINANCES)
+           ══════════════════════════════════════ -->
+      <div class="page" id="page-dinero">
+        <div class="page-content">
+          <div class="section-title" id="dinero-title">KPIs financieros · Mes actual</div>
+          <div class="money-kpi-grid">
+            <div class="money-kpi">
+              <div class="lbl">GMV Total</div>
+              <div class="val" id="dinero-gmv-total">$312,850</div>
+            </div>
+            <div class="money-kpi">
+              <div class="lbl">GMV Hoy</div>
+              <div class="val" id="dinero-gmv-hoy">$48,320</div>
+            </div>
+            <div class="money-kpi">
+              <div class="lbl">Revenue PRONTO</div>
+              <div class="val green" id="dinero-revenue">$46,928</div>
+            </div>
+            <div class="money-kpi">
+              <div class="lbl">Comisión Prom.</div>
+              <div class="val" id="dinero-comision">15%</div>
+            </div>
+            <div class="money-kpi">
+              <div class="lbl">Ticket Promedio</div>
+              <div class="val" id="dinero-ticket-promedio">$543</div>
+            </div>
+            <div class="money-kpi">
+              <div class="lbl">Dinero Retenido</div>
+              <div class="val orange" id="dinero-retenido">$21,400</div>
+            </div>
+            <div class="money-kpi">
+              <div class="lbl">Retenido +48h</div>
+              <div class="val red" id="dinero-retenido-48h">$12,350</div>
+            </div>
+            <div class="money-kpi">
+              <div class="lbl">Payouts Liberados</div>
+              <div class="val green" id="dinero-payouts-liberados">$198,320</div>
+            </div>
+            <div class="money-kpi">
+              <div class="lbl">Payouts Fallidos</div>
+              <div class="val red" id="dinero-payouts-fallidos">3 · $7,610</div>
+            </div>
+            <div class="money-kpi">
+              <div class="lbl">Reembolsos</div>
+              <div class="val red" id="dinero-reembolsos">$4,180</div>
+            </div>
+            <div class="money-kpi">
+              <div class="lbl">Pagos Fallidos</div>
+              <div class="val red" id="dinero-pagos-fallidos">7</div>
+            </div>
+            <div class="money-kpi">
+              <div class="lbl">En Disputa</div>
+              <div class="val orange" id="dinero-en-disputa">$8,330</div>
+            </div>
+            <div class="money-kpi">
+              <div class="lbl">Take Rate Neto</div>
+              <div class="val green" id="dinero-net-take-rate">$7,248</div>
+            </div>
+            <div class="money-kpi">
+              <div class="lbl">Días resol. prom.</div>
+              <div class="val" id="dinero-avg-resolution-time">1.8 días</div>
+            </div>
+            <div class="money-kpi">
+              <div class="lbl">Tasa Rechazo SPEI</div>
+              <div class="val orange" id="dinero-spei-bounce-rate">3.6%</div>
+            </div>
+            <div class="money-kpi">
+              <div class="lbl">Liquidez Stripe</div>
+              <div class="val green" id="dinero-stripe-balance">$48,320</div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            
+            <div class="panel">
+              <div class="panel-title">Detalle de Fondos Retenidos en Custodia</div>
+              <table class="mini-table">
+                <thead>
+                  <tr>
+                    <th>ID Pago</th>
+                    <th>Monto</th>
+                    <th>Categoría</th>
+                    <th>Antigüedad</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr onclick="switchPage('soporte'); selectCase('D-0089');" style="cursor:pointer">
+                    <td style="font-family: var(--font-mono)">PMT-8820</td>
+                    <td>$3,200</td>
+                    <td>Eléctrico</td>
+                    <td><span class="status-pill err">2 días</span></td>
+                    <td>Retenido</td>
+                  </tr>
+                  <tr onclick="switchPage('soporte'); selectCase('D-0091');" style="cursor:pointer">
+                    <td style="font-family: var(--font-mono)">PMT-8812</td>
+                    <td>$1,500</td>
+                    <td>Plomería</td>
+                    <td><span class="status-pill warn">18h</span></td>
+                    <td>En disputa</td>
+                  </tr>
+                  <tr onclick="switchPage('soporte'); selectCase('D-0085');" style="cursor:pointer">
+                    <td style="font-family: var(--font-mono)">PMT-8805</td>
+                    <td>$7,650</td>
+                    <td>Construcción</td>
+                    <td><span class="status-pill err">5 días</span></td>
+                    <td>En revisión L2</td>
+                  </tr>
+                  <tr onclick="switchPage('soporte'); selectCase('D-0086');" style="cursor:pointer">
+                    <td style="font-family: var(--font-mono)">PMT-8799</td>
+                    <td>$5,240</td>
+                    <td>Pintura</td>
+                    <td><span class="status-pill err">4 días</span></td>
+                    <td>Pre-arbitraje</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title">Payouts Fallidos (SPEI Rechazados)</div>
+              <table class="mini-table">
+                <thead>
+                  <tr>
+                    <th>Proveedor ID</th>
+                    <th>Monto</th>
+                    <th>Motivo de Rechazo SPEI</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr onclick="switchPage('soporte'); selectCase('TKT-0312');" style="cursor:pointer">
+                    <td>PlomeroEfraín (#P-1042)</td>
+                    <td>$2,850</td>
+                    <td><span class="status-pill err">CLABE inválida</span></td>
+                    <td style="color:var(--c-blue)">Pedir datos →</td>
+                  </tr>
+                  <tr onclick="switchPage('soporte'); selectCase('TKT-0313');" style="cursor:pointer">
+                    <td>Electricista Express (#P-1089)</td>
+                    <td>$3,100</td>
+                    <td><span class="status-pill err">Cuenta bloqueada</span></td>
+                    <td style="color:var(--c-blue)">Notificar →</td>
+                  </tr>
+                  <tr onclick="switchPage('soporte'); selectCase('TKT-0314');" style="cursor:pointer">
+                    <td>Pinturas CDMX (#P-1103)</td>
+                    <td>$1,660</td>
+                    <td><span class="status-pill warn">Timeout SPEI</span></td>
+                    <td style="color:var(--c-blue)">Reintentar →</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+
+          <!-- Wide Audit History Panel -->
+          <div class="panel" style="margin-top: 20px;">
+            <div class="panel-title">Historial de Conciliaciones Recientes y Retroalimentación de Auditoría</div>
+            <table class="mini-table">
+              <thead>
+                <tr>
+                  <th>ID Disputa</th>
+                  <th>Cliente</th>
+                  <th>Proveedor</th>
+                  <th>Monto Original</th>
+                  <th>Dictamen de Resolución</th>
+                  <th>Comentarios de Auditoría (Feedback)</th>
+                  <th>Fecha de Cierre</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="dinero-recent-reconciliations-tbody">
+                <tr>
+                  <td style="font-family: var(--font-mono)">D-0084</td>
+                  <td>Sandra López</td>
+                  <td>LimpiezaExpress</td>
+                  <td>$1,200</td>
+                  <td>Reembolso parcial del 50%</td>
+                  <td>Resolución rápida consensuada. $600 devueltos al cliente, $600 liberados al proveedor.</td>
+                  <td>Hace 7 días</td>
+                  <td><span class="status-pill ok">Cerrado</span></td>
+                </tr>
+                <tr>
+                  <td style="font-family: var(--font-mono)">D-0078</td>
+                  <td>Carlos Mendoza</td>
+                  <td>CerrajeroMX</td>
+                  <td>$1,800</td>
+                  <td>Liberación total 100%</td>
+                  <td>Proveedor entregó evidencias contundentes del servicio y apertura de cerradura.</td>
+                  <td>Hace 10 días</td>
+                  <td><span class="status-pill ok">Cerrado</span></td>
+                </tr>
+                <tr>
+                  <td style="font-family: var(--font-mono)">D-0072</td>
+                  <td>Julia Fuentes</td>
+                  <td>ClimasCDMX</td>
+                  <td>$2,400</td>
+                  <td>Reembolso total 100%</td>
+                  <td>Proveedor no asistió al domicilio en horario agendado. Fuga de fondos evitada.</td>
+                  <td>Hace 14 días</td>
+                  <td><span class="status-pill ok">Cerrado</span></td>
+                </tr>
+                <tr>
+                  <td style="font-family: var(--font-mono)">D-0065</td>
+                  <td>Fernando Ruiz</td>
+                  <td>ElectricistaRP</td>
+                  <td>$3,500</td>
+                  <td>Reembolso parcial del 30%</td>
+                  <td>Electricista completó el tendido pero omitió luminarias finales. Dictamen justo.</td>
+                  <td>Hace 21 días</td>
+                  <td><span class="status-pill ok">Cerrado</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════
+           PAGE 4: MARKETPLACE
+           ══════════════════════════════════════ -->
+      <div class="page" id="page-marketplace">
+        <div class="page-content">
+          <div class="section-title">Salud de la Oferta y Demanda del Marketplace</div>
+          <div class="kpi-grid">
+            <div class="card">
+              <div class="card-label">Clientes activos</div>
+              <div class="card-value" id="m-cust-val">1,840</div>
+              <div class="card-note green" id="m-cust-note">+5% esta semana</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Nuevos periodo</div>
+              <div class="card-value green" id="m-new-val">23</div>
+              <div class="card-note" id="m-new-note">Onboarding exitoso</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Proveedores activos</div>
+              <div class="card-value" id="m-prov-val">203</div>
+              <div class="card-note" id="m-prov-note">Conectados</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Disponibles ahora</div>
+              <div class="card-value green" id="m-avail-val">87</div>
+              <div class="card-note" id="m-avail-note">Listos para servicio</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Pendientes verificación</div>
+              <div class="card-value orange" id="m-pend-val">14</div>
+              <div class="card-note" id="m-pend-note">En onboarding</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Suspendidos</div>
+              <div class="card-value red" id="m-susp-val">3</div>
+              <div class="card-note" id="m-susp-note">Por bajas calificaciones</div>
+            </div>
+            <div class="card">
+              <div class="card-label">T. matching prom.</div>
+              <div class="card-value" id="m-matching-val">8.2m</div>
+              <div class="card-note green" id="m-matching-note">Óptimo</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Clientes recurrentes</div>
+              <div class="card-value" id="m-recurrent-val">34%</div>
+              <div class="card-note" id="m-recurrent-note">Tasa alta</div>
+            </div>
+          </div>
+
+          <div class="section-title" style="margin-top: 25px;">KPIs de Control Avanzado (Auditoría, IA y Seguridad)</div>
+          <div class="kpi-grid" style="margin-bottom: 25px;">
+            <div class="card">
+              <div class="card-label">Fuga de Pago (Bypass)</div>
+              <div class="card-value orange" id="m-leakage-val">2.4%</div>
+              <div class="card-note" id="m-leakage-note">Análisis de chats por IA</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Daños a Propiedad</div>
+              <div class="card-value red" id="m-damage-val">0.12%</div>
+              <div class="card-note" id="m-damage-note">1 caso (Bajo seguro)</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Retraso Arribo CDMX</div>
+              <div class="card-value" id="m-delay-val">+4.2 min</div>
+              <div class="card-note" id="m-delay-note">Ajustado por tráfico</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Radio Match Prom.</div>
+              <div class="card-value green" id="m-radius-val">2.8 km</div>
+              <div class="card-note" id="m-radius-note">Óptimo en ruta</div>
+            </div>
+            <div class="card">
+              <div class="card-label">LTV/CAC Ratio Prom.</div>
+              <div class="card-value" id="m-ltvcac-val">4.8x</div>
+              <div class="card-note green" id="m-ltvcac-note">Retorno alto</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Deflexión por IA</div>
+              <div class="card-value green" id="m-deflection-val">68.2%</div>
+              <div class="card-note" id="m-deflection-note">Autogestión de soporte</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Adopción Borradores</div>
+              <div class="card-value" id="m-adoption-val">84.5%</div>
+              <div class="card-note" id="m-adoption-note">Ahorro de tiempo</div>
+            </div>
+            <div class="card">
+              <div class="card-label">Cuentas Compartidas</div>
+              <div class="card-value ok" id="m-sharing-val">0.0%</div>
+              <div class="card-note" id="m-sharing-note">Verificación facial OK</div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            
+            <div class="panel">
+              <div class="panel-title">Demanda y Tráfico por Zona · Hoy</div>
+              <div class="zone-row">
+                <span class="zone-name">Cuauhtémoc</span>
+                <div class="zone-bar-wrap">
+                  <div class="progress-bar"><div style="width: 88%"></div></div>
+                </div>
+                <span class="zone-count">34</span>
+              </div>
+              
+              <div class="zone-row">
+                <span class="zone-name">Iztapalapa</span>
+                <div class="zone-bar-wrap">
+                  <div class="progress-bar"><div style="width: 72%; background: var(--c-orange)"></div></div>
+                </div>
+                <span class="zone-count">28</span>
+              </div>
+              
+              <div class="zone-row">
+                <span class="zone-name">Benito Juárez</span>
+                <div class="zone-bar-wrap">
+                  <div class="progress-bar"><div style="width: 60%"></div></div>
+                </div>
+                <span class="zone-count">23</span>
+              </div>
+              
+              <div class="zone-row">
+                <span class="zone-name">Ecatepec</span>
+                <div class="zone-bar-wrap">
+                  <div class="progress-bar"><div style="width: 45%; background: var(--c-orange)"></div></div>
+                </div>
+                <span class="zone-count">17</span>
+              </div>
+              
+              <div class="zone-row">
+                <span class="zone-name">Tlalpan</span>
+                <div class="zone-bar-wrap">
+                  <div class="progress-bar"><div style="width: 28%"></div></div>
+                </div>
+                <span class="zone-count">11</span>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title">Rendimiento por Categoría de Servicio</div>
+              <table class="mini-table">
+                <thead>
+                  <tr>
+                    <th>Categoría</th>
+                    <th>Solicitudes</th>
+                    <th>Tasa Cancelación</th>
+                    <th>Tasa Disputa</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Plomería</td>
+                    <td>41</td>
+                    <td><span class="status-pill err">31%</span></td>
+                    <td class="muted">9.0%</td>
+                  </tr>
+                  <tr>
+                    <td>Eléctrico</td>
+                    <td>38</td>
+                    <td class="muted">14%</td>
+                    <td><span class="status-pill warn">11.0%</span></td>
+                  </tr>
+                  <tr>
+                    <td>Pintura</td>
+                    <td>22</td>
+                    <td class="muted">10%</td>
+                    <td class="muted">5.0%</td>
+                  </tr>
+                  <tr>
+                    <td>Jardinería</td>
+                    <td>14</td>
+                    <td class="muted">8%</td>
+                    <td class="muted">2.0%</td>
+                  </tr>
+                  <tr>
+                    <td>Cerrajería</td>
+                    <td>12</td>
+                    <td class="muted">6%</td>
+                    <td class="muted">3.0%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+
+          <!-- Advanced AI Recommendations and Cohorts Panel -->
+          <div class="panel" style="margin-top: 20px;">
+            <div class="panel-title" style="display: flex; align-items: center; justify-content: space-between;">
+              <span><i class="ti ti-brain" style="color: var(--c-purple); margin-right: 6px;"></i> Análisis Predictivo e Insights de IA de PRONTO</span>
+              <span class="status-pill ok">Recomendaciones de IA</span>
+            </div>
+            <div class="two-col" style="margin-top: 15px; border-top: none; padding-top: 0; gap: 20px;">
+              <div>
+                <h4 style="font-size: 13px; font-weight: 700; color: var(--c-text); margin-bottom: 10px;">👤 Cohortes y Retención (VIP vs Recurrente)</h4>
+                <div style="background: var(--c-bg); padding: 12px; border-radius: 8px; border: 1px dashed var(--c-border);">
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 11px;">
+                    <span style="color: var(--c-muted);">Tasa de Recompra Mensual:</span>
+                    <strong style="color: var(--c-green);" id="m-rec-recompra">34.2% (Óptimo)</strong>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 11px;">
+                    <span style="color: var(--c-muted);">Clientes VIP Activos (LTV > $5k):</span>
+                    <strong id="m-rec-vip">142 clientes</strong>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; font-size: 11px;">
+                    <span style="color: var(--c-muted);">SLA Promedio en Clientes VIP:</span>
+                    <strong style="color: var(--c-green);" id="m-rec-sla-vip">94.8%</strong>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h4 style="font-size: 13px; font-weight: 700; color: var(--c-text); margin-bottom: 10px;">⚡ Análisis de Capacidad del Proveedor</h4>
+                <div style="background: var(--c-bg); padding: 12px; border-radius: 8px; border: 1px dashed var(--c-border);">
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 11px;">
+                    <span style="color: var(--c-muted);">Tasa de Utilización de Oferta:</span>
+                    <strong style="color: var(--c-purple);" id="m-rec-utilizacion">64.5% de horas activas</strong>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 11px;">
+                    <span style="color: var(--c-muted);">Riesgo de Churn en Proveedores:</span>
+                    <strong style="color: var(--c-orange);" id="m-rec-churn">3.1% (Nivel bajo)</strong>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; font-size: 11px;">
+                    <span style="color: var(--c-muted);">Déficit Estimado de Proveedores:</span>
+                    <strong style="color: var(--c-red);" id="m-rec-deficit">Cuauhtémoc (Pico 19:00h)</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top: 15px; padding: 10px; background: var(--c-purple-bg); border: 1px solid var(--c-purple-border); border-radius: 8px; font-size: 11px; color: var(--c-purple); display: flex; align-items: center; gap: 8px;" id="m-rec-ia-note">
+              <i class="ti ti-info-circle"></i>
+              <span><strong>Análisis de IA:</strong> Se observa una alta concentración de demanda de Plomería en la col. Roma Norte los fines de semana. Se recomienda incentivar la conexión de proveedores con tarifas dinámicas (+15%) para reducir tiempos de matching.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════
+           PAGE 5: SALUD APP (TECHNICAL SYSTEM STATUS)
+           ══════════════════════════════════════ -->
+      <div class="page" id="page-salud">
+        <div class="page-content">
+          <div class="section-title">Monitoreo de Infraestructura y Errores de Producción</div>
+          <div class="h-kpi-grid">
+            <div class="h-kpi">
+              <div class="lbl">Errores Críticos</div>
+              <div class="val err">3</div>
+            </div>
+            <div class="h-kpi">
+              <div class="lbl">Crashes en App</div>
+              <div class="val warn">7</div>
+            </div>
+            <div class="h-kpi">
+              <div class="lbl">Usuarios Afectados</div>
+              <div class="val warn">21</div>
+            </div>
+            <div class="h-kpi">
+              <div class="lbl">Errores Checkout</div>
+              <div class="val warn">7</div>
+            </div>
+            <div class="h-kpi">
+              <div class="lbl">Errores Storage</div>
+              <div class="val err">5</div>
+            </div>
+            <div class="h-kpi">
+              <div class="lbl">Fallas de BD</div>
+              <div class="val ok">0</div>
+            </div>
+            <div class="h-kpi">
+              <div class="lbl">Webhooks Fallidos</div>
+              <div class="val warn">3</div>
+            </div>
+            <div class="h-kpi">
+              <div class="lbl">Notificaciones Push</div>
+              <div class="val ok">OK</div>
+            </div>
+            <div class="h-kpi">
+              <div class="lbl">Latencia API</div>
+              <div class="val ok" id="salud-api-latency">240ms</div>
+            </div>
+            <div class="h-kpi">
+              <div class="lbl">Disponibilidad</div>
+              <div class="val ok" id="salud-uptime">99.98%</div>
+            </div>
+            <div class="h-kpi">
+              <div class="lbl">CPU Load</div>
+              <div class="val ok" id="salud-cpu-load">42%</div>
+            </div>
+            <div class="h-kpi">
+              <div class="lbl">Ancho Banda</div>
+              <div class="val ok" id="salud-bandwidth">4.2 TB</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">Log de Errores Críticos Recientes</div>
+            
+            <div class="error-row critical" onclick="switchPage('soporte'); selectCase('D-0089');" style="cursor:pointer">
+              <span class="error-sev critical">Crítico</span>
+              <div class="error-body">
+                <div class="error-msg">storage/unknown · upload-evidence failed · HTTP 503 Service Unavailable</div>
+                <div class="error-meta">Módulo: storage-evidence · Casos: D-0089, D-0091 · Clientes afectados: 6 · SO: iOS 17.4 / Android 14 · Hace 5h</div>
+              </div>
+            </div>
+
+            <div class="error-row critical" onclick="switchPage('soporte'); selectCase('TKT-0301');" style="cursor:pointer">
+              <span class="error-sev critical">Crítico</span>
+              <div class="error-body">
+                <div class="error-msg">payment/checkout · stripe-capture timeout · HTTP 408 Timeout</div>
+                <div class="error-meta">Módulo: checkout-payment · Transacciones: PMT-8817, PMT-8801 · Usuarios afectados: 7 · SO: Android 13 · Hace 3h</div>
+              </div>
+            </div>
+
+            <div class="error-row critical" onclick="switchPage('soporte'); selectCase('TKT-0312');" style="cursor:pointer">
+              <span class="error-sev critical">Crítico</span>
+              <div class="error-body">
+                <div class="error-msg">spei/payout · clabe-validation-error · SPEI_REJECT_CODE_34</div>
+                <div class="error-meta">Módulo: payout-spei · ProveedorID: P-1042 · Banco receptor: BBVA Bancomer · Hace 3 días</div>
+              </div>
+            </div>
+
+            <div class="error-row high">
+              <span class="error-sev high">Alto</span>
+              <div class="error-body">
+                <div class="error-msg">functions/matching · timeout after 30s · no-provider-found</div>
+                <div class="error-meta">Módulo: matching-engine · Zona: Ecatepec, Iztapalapa · Servicios afectados: 7 · Hace 2h</div>
+              </div>
+            </div>
+
+            <div class="error-row high">
+              <span class="error-sev high">Alto</span>
+              <div class="error-body">
+                <div class="error-msg">stripe/webhook · signature-mismatch · payment_intent.succeeded</div>
+                <div class="error-meta">Módulo: stripe-webhooks · Webhooks rechazados: 3 · Servidor · Hace 6h</div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Two Column Integrations & Diagnostics Console -->
+          <div class="two-col" style="margin-top: 20px;">
+            
+            <!-- Integration Status Panel -->
+            <div class="panel">
+              <div class="panel-title">Estado de Integraciones y APIs Externas</div>
+              <table class="mini-table">
+                <thead>
+                  <tr>
+                    <th>Servidor / API</th>
+                    <th>Latencia</th>
+                    <th>Uptime</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Stripe Gateway API</td>
+                    <td>120ms</td>
+                    <td>99.99%</td>
+                    <td><span class="status-pill ok">OPERACIONAL</span></td>
+                  </tr>
+                  <tr>
+                    <td>Banco de México (SPEI API)</td>
+                    <td>850ms</td>
+                    <td>99.91%</td>
+                    <td><span class="status-pill warn">DEGRADADO</span></td>
+                  </tr>
+                  <tr>
+                    <td>Google Maps Navigation API</td>
+                    <td>85ms</td>
+                    <td>99.99%</td>
+                    <td><span class="status-pill ok">OPERACIONAL</span></td>
+                  </tr>
+                  <tr>
+                    <td>Firebase Storage (Evidencia)</td>
+                    <td>—</td>
+                    <td>97.80%</td>
+                    <td><span class="status-pill err">FALLA (503)</span></td>
+                  </tr>
+                  <tr>
+                    <td>Twilio Gateway (Notificaciones SMS)</td>
+                    <td>140ms</td>
+                    <td>99.95%</td>
+                    <td><span class="status-pill ok">OPERACIONAL</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Diagnostics Console Panel -->
+            <div class="panel">
+              <div class="panel-title">Consola de Diagnóstico de Infraestructura</div>
+              <div class="diag-console-actions" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;">
+                <button class="small-btn blue" onclick="runDiagCommand('databases')"><i class="ti ti-database" aria-hidden="true"></i> Probar BD</button>
+                <button class="small-btn" onclick="runDiagCommand('spei')"><i class="ti ti-refresh" aria-hidden="true"></i> Check SPEI</button>
+                <button class="small-btn red" onclick="runDiagCommand('storage')"><i class="ti ti-cloud" aria-hidden="true"></i> Test Storage</button>
+                <button class="small-btn green" onclick="runDiagCommand('redis')"><i class="ti ti-trash" aria-hidden="true"></i> Limpiar Redis</button>
+              </div>
+              <div class="terminal-screen" id="diag-terminal-screen" style="background: #141414; border-radius: 8px; padding: 14px; font-family: monospace; font-size: 11px; color: #39ff14; height: 130px; overflow-y: auto; border: 1px solid #222; box-shadow: inset 0 0 10px rgba(0,0,0,0.8); line-height: 1.5; text-align: left;">
+                <div style="color: #888;">[SYSTEM] Consola de diagnóstico de PRONTO v2.4.1 lista.</div>
+                <div style="color: #888;">Selecciona un comando superior para realizar auditoría de infraestructura.</div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ==========================================================================
+       RESOLUTION MODAL ENGINE
+       ========================================================================== -->
+  <div class="modal" id="resolution-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="modal-title">Resolver caso D-0089</h3>
+        <span class="pill red">SLA Vencido</span>
+      </div>
+      <div class="modal-body">
+        
+        <div class="step">
+          <h4>1. Diagnóstico de Disputa</h4>
+          <p>Cliente reporta trabajo incompleto. El proveedor contradice la versión pero no entregó evidencias válidas en el plazo reglamentario.</p>
+          <p><strong>Riesgo de fraude:</strong> Bajo. Cuenta con fotos de respaldo del cliente.</p>
+        </div>
+        
+        <div class="step">
+          <h4>2. Regla de Mediación</h4>
+          <p>Cliente entregó 2 fotos como prueba. El proveedor no tiene evidencia cargada por fallas del Storage 503.</p>
+          <p><strong>Cláusula:</strong> Reembolso parcial correspondiente al 50% por servicio no concluido.</p>
+        </div>
+        
+        <div class="mediation-calc">
+          <h4>3. Mediación y Distribución de Fondos</h4>
+          <div class="slider-labels">
+            <span>A favor de Proveedor</span>
+            <span id="slider-percentage-badge" class="status-pill hold">50% Mediación</span>
+            <span>A favor de Cliente</span>
+          </div>
+          <input type="range" id="mediation-slider" class="mediation-slider-input" min="0" max="100" value="50" step="5" oninput="updateMediationCalculations()">
+          
+          <div class="calc-grid">
+            <div class="calc-item">
+              <div class="calc-lbl">Reembolso Cliente</div>
+              <div class="calc-val red" id="calc-client">$1,600</div>
+            </div>
+            <div class="calc-item">
+              <div class="calc-lbl">Comisión PRONTO</div>
+              <div class="calc-val purple" id="calc-commission">$240</div>
+            </div>
+            <div class="calc-item">
+              <div class="calc-lbl">Payout Proveedor</div>
+              <div class="calc-val green" id="calc-provider">$1,360</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="step">
+          <h4>4. Decisión Final</h4>
+          <div class="decision" role="radiogroup" aria-label="Decisión de resolución">
+            <button class="active" onclick="selectDecision(this)" role="radio" aria-checked="true">Reembolso parcial</button>
+            <button onclick="selectDecision(this)" role="radio" aria-checked="false">Reembolso total</button>
+            <button onclick="selectDecision(this)" role="radio" aria-checked="false">Liberar proveedor</button>
+            <button onclick="selectDecision(this)" role="radio" aria-checked="false">Escalar Founder</button>
+          </div>
+        </div>
+        
+        <div class="step">
+          <h4>5. Mensaje Oficial al Cliente</h4>
+          <textarea aria-label="Mensaje oficial de resolución">María, de acuerdo con la revisión de nuestro departamento de calidad, hemos aprobado un reembolso parcial a tu favor del 50% por los trabajos no concluidos.</textarea>
+        </div>
+        
+        <div class="step">
+          <h4>6. Nota interna de Auditoría</h4>
+          <textarea aria-label="Nota interna para el registro">Disputa resuelta mediante reembolso parcial del 50%. Decisión basada en evidencias claras presentadas por el cliente y SLA del proveedor vencido.</textarea>
+        </div>
+
+      </div>
+      <div class="modal-foot">
+        <button class="btn-sm" onclick="closeResolution()">Cancelar</button>
+        <button class="btn-sm primary" onclick="applyResolution()">Aplicar resolución y cerrar caso</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       AI ASSISTANT DRAWER PANEL
+       ========================================================================== -->
+  <div class="ai-drawer-overlay" id="ai-overlay" onclick="closeAiDrawer()"></div>
+  <aside class="ai-drawer" id="ai-panel" aria-label="Copiloto de Inteligencia Artificial">
+    <div class="ai-drawer-head">
+      <h3><i class="ti ti-brain" aria-hidden="true"></i> Copiloto IA PRONTO</h3>
+      <button class="ai-drawer-close" onclick="closeAiDrawer()" aria-label="Cerrar Copiloto">×</button>
+    </div>
+    
+    <div class="ai-drawer-body">
+      <div class="ai-card">
+        <h4>✦ Asistente Técnico y Operacional</h4>
+        <p>Analizo los datos del marketplace, logs de fallos en base de datos Firebase y disputas abiertas para sugerirte las acciones más rápidas.</p>
+      </div>
+      
+      <div class="ai-chat-history">
+        <!-- Dynamically populated by app.js -->
+      </div>
+    </div>
+    
+    <div class="ai-drawer-foot">
+      <input type="text" class="ai-input" placeholder="Pregúntame algo sobre D-0089 o los KPIs...">
+      <button class="ai-send" onclick="askAiCopilot()" aria-label="Enviar pregunta a la IA"><i class="ti ti-send" aria-hidden="true"></i></button>
+    </div>
+  </aside>
+
+  <!-- ==========================================================================
+       LIGHTBOX / IMAGE PREVIEW MODAL
+       ========================================================================== -->
+  <div class="lightbox" id="lightbox-modal" onclick="closeLightbox()" role="dialog" aria-modal="true" aria-label="Vista previa de imagen">
+    <button class="lightbox-close" onclick="closeLightbox()" aria-label="Cerrar vista previa">×</button>
+    <div class="lightbox-content" onclick="event.stopPropagation()">
+      <div class="lightbox-img-placeholder">
+        <i class="ti ti-photo" aria-hidden="true"></i>
+        <span>Imagen de evidencia protegida en Firebase</span>
+      </div>
+      <div class="lightbox-meta">
+        <h4>Detalles de Evidencia</h4>
+        <p>Cargada exitosamente.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Logic Script -->
+  <script src="app.js"></script>
+</body>
+</html>

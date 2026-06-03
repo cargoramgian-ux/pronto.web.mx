@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PRONTO Centro de Mando</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f8f7f4;--sur:#fff;--line:#e7e3dc;--line2:#d8d2c8;
+  --text:#181817;--muted:#6d6a64;--faint:#9a968d;
+  --red:#c92b2b;--redbg:#fff1f1;--redbr:#f3c7c7;
+  --ora:#b35a0a;--orabg:#fff6e8;--orabr:#f3d08b;
+  --grn:#1e7a45;--grnbg:#eef9f3;--grnbr:#a9dfc2;
+  --blu:#1856a0;--blubg:#eef5ff;--blubr:#bdd7f2;
+  --yel:#8a6c00;--yelbg:#fffbe6;--yelbr:#f1df95;
+}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.45}
+button,input,textarea{font:inherit}
+.app{height:100vh;display:grid;grid-template-columns:300px minmax(0,1fr);overflow:hidden}
+.sidebar{background:var(--sur);border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.brand{padding:28px 28px 24px;border-bottom:1px solid var(--line)}
+.brand h1{font-size:28px;line-height:1;font-weight:800;letter-spacing:-.02em}
+.brand p{font-size:18px;color:var(--muted);margin-top:8px}
+.nav{padding:28px 0;flex:1;overflow:auto}
+.nav-group{margin-bottom:28px}
+.nav-title{font-size:15px;letter-spacing:.12em;color:var(--faint);font-weight:800;margin:0 28px 10px;text-transform:uppercase}
+.nav-btn{width:100%;height:56px;border:0;background:transparent;color:var(--muted);display:flex;align-items:center;gap:14px;padding:0 28px;font-size:20px;font-weight:650;cursor:pointer;text-align:left}
+.nav-btn svg{width:22px;height:22px;stroke-width:2}
+.nav-btn.active{background:#ebe9e5;color:var(--text)}
+.nav-btn:hover{background:#f1efeb;color:var(--text)}
+.env{margin:0 28px 28px;border:1px solid var(--yelbr);background:var(--yelbg);color:var(--yel);height:46px;border-radius:10px;display:flex;align-items:center;gap:8px;justify-content:center;font-weight:800}
+.main{min-width:0;overflow:auto}
+.topbar{height:132px;background:var(--sur);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;gap:24px}
+.page-kicker{font-size:14px;color:var(--faint);font-weight:800;text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px}
+.page-title{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.page-sub{font-size:18px;color:var(--muted);margin-top:4px}
+.top-actions{display:flex;align-items:center;gap:12px}
+.top-btn{height:56px;padding:0 22px;border:1px solid var(--line2);border-radius:12px;background:var(--sur);font-size:20px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:10px;cursor:pointer}
+.icon-only{width:56px;padding:0;justify-content:center}
+.tabs{height:72px;background:var(--sur);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:28px;padding:0 32px;position:sticky;top:0;z-index:4}
+.tab{height:72px;border:0;background:transparent;color:var(--muted);font-size:20px;font-weight:700;display:flex;align-items:center;gap:10px;cursor:pointer;border-bottom:3px solid transparent}
+.tab.active{color:var(--text);border-bottom-color:var(--text)}
+.bubble{min-width:34px;height:34px;padding:0 9px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;border:1px solid var(--line2);background:var(--sur)}
+.bubble.red{color:var(--red);background:var(--redbg);border-color:var(--redbr)}
+.bubble.ora{color:var(--ora);background:var(--orabg);border-color:var(--orabr)}
+.content{padding:28px 32px 80px}
+.section-title{font-size:20px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:0 0 18px}
+.kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:34px}
+.card{background:var(--sur);border:1px solid var(--line);border-radius:14px;padding:22px;min-height:132px}
+.card-label{font-size:18px;color:var(--muted);font-weight:650}
+.card-value{font-size:36px;line-height:1.1;font-weight:850;letter-spacing:-.03em;margin-top:8px}
+.card-note{font-size:17px;color:var(--faint);margin-top:6px;font-weight:650}
+.green{color:var(--grn)}.red{color:var(--red)}.orange{color:var(--ora)}.blue{color:var(--blu)}
+.ops-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;margin-bottom:34px}
+.panel{background:var(--sur);border:1px solid var(--line);border-radius:14px;padding:22px}
+.panel h3{font-size:18px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);font-weight:850;margin-bottom:12px}
+.task{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:start;padding:13px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:0}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:8px}.dot.red{background:var(--red)}.dot.ora{background:var(--ora)}.dot.blu{background:var(--blu)}.dot.green{background:var(--grn)}
+.task strong{display:block;font-size:18px}.task span{display:block;color:var(--muted);font-size:16px;margin-top:2px}
+.pill{font-size:14px;font-weight:800;border:1px solid var(--line2);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.pill.red{background:var(--redbg);color:var(--red);border-color:var(--redbr)}
+.pill.ora{background:var(--orabg);color:var(--ora);border-color:var(--orabr)}
+.pill.green{background:var(--grnbg);color:var(--grn);border-color:var(--grnbr)}
+.support-layout{display:grid;grid-template-columns:320px minmax(0,1fr) 300px;gap:0;border:1px solid var(--line);border-radius:14px;background:var(--sur);overflow:hidden;min-height:760px}
+.queue{border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.queue-head{padding:18px;border-bottom:1px solid var(--line)}
+.queue-head h3{font-size:19px}.queue-head p{color:var(--muted);font-size:15px;margin-top:4px}
+.periods{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:14px}
+.periods button,.queues button{border:1px solid var(--line);background:var(--bg);border-radius:8px;height:34px;font-weight:750;color:var(--muted);cursor:pointer}
+.periods button.active,.queues button.active{background:var(--text);color:var(--sur);border-color:var(--text)}
+.mini-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+.mini{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}
+.mini strong{font-size:22px}.mini span{display:block;color:var(--muted);font-size:13px}
+.queues{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line);overflow:auto}
+.queues button{height:32px;padding:0 10px;white-space:nowrap;font-size:13px}
+.case-list{overflow:auto;flex:1}
+.case{padding:15px 18px;border-bottom:1px solid var(--line);cursor:pointer}
+.case.active{background:var(--blubg);border-left:4px solid var(--blu)}
+.case-top{display:flex;justify-content:space-between;gap:10px}.case-id{font-family:ui-monospace,monospace;color:var(--blu);font-size:13px}
+.case h4{font-size:17px;margin-top:6px}.case p{color:var(--muted);font-size:14px;margin-top:3px}.case small{display:block;color:var(--blu);font-size:13px;margin-top:8px;font-weight:750}
+.case-main{min-width:0;display:flex;flex-direction:column;max-height:calc(100vh - 230px)}
+.case-bar{height:62px;padding:0 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.case-bar h3{font-size:19px;flex:1}.money-strip{display:flex;gap:26px;background:var(--redbg);color:var(--red);padding:12px 20px;border-bottom:1px solid var(--redbr);font-weight:750;font-size:15px}
+.recommend{margin:16px 20px;padding:16px;border:1px solid var(--orabr);background:var(--orabg);border-radius:12px;display:flex;align-items:center;gap:14px}
+.recommend div{flex:1}.recommend b{display:block;color:var(--ora);font-size:13px;letter-spacing:.1em;text-transform:uppercase}.recommend strong{display:block;font-size:19px;margin-top:3px}.recommend p{color:var(--muted);margin-top:3px}
+.primary{border:1px solid var(--blubr);background:var(--blubg);color:var(--blu);border-radius:9px;padding:9px 14px;font-weight:800;cursor:pointer}
+.evidence{padding:0 20px 16px;border-bottom:1px solid var(--line)}
+.ev-title{font-size:14px;letter-spacing:.12em;color:var(--muted);font-weight:850;text-transform:uppercase;margin-bottom:12px}
+.ev-row{display:flex;gap:10px;flex-wrap:wrap}.ev{width:104px;height:86px;border-radius:10px;border:1px solid var(--line);background:#e8faf2;display:flex;align-items:center;justify-content:center;position:relative;font-weight:850;color:#1d6650;overflow:hidden;cursor:pointer}.ev.warn{background:var(--orabg);color:var(--ora);border-style:dashed}.ev.miss{background:var(--redbg);color:var(--red);border-style:dashed}.ev span{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.55);color:white;font-size:12px;padding:4px 6px;text-align:center}
+.ev-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.small-btn{border:1px solid var(--line2);background:var(--sur);border-radius:9px;padding:7px 10px;font-weight:800;color:var(--text);cursor:pointer}.small-btn.blue{background:var(--blubg);color:var(--blu);border-color:var(--blubr)}.small-btn.red{background:var(--redbg);color:var(--red);border-color:var(--redbr)}.small-btn.green{background:var(--grnbg);color:var(--grn);border-color:var(--grnbr)}
+.chat{padding:18px 20px;overflow:auto;flex:1;background:#fbfaf8}.msg{max-width:720px;border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:12px;background:var(--sur)}.msg.system{background:#eceae5;color:var(--muted);font-style:italic}.msg.client{background:var(--blubg);border-color:var(--blubr)}.msg.provider{background:var(--orabg);border-color:var(--orabr)}.msg.agent{margin-left:auto;background:var(--grnbg);border-color:var(--grnbr)}.meta{display:block;color:var(--faint);font-size:13px;margin-top:6px}.note{background:var(--yelbg);border:1px solid var(--yelbr);border-radius:12px;padding:12px 14px;color:var(--yel);margin-bottom:12px;font-size:14px}
+.ai-draft{padding:14px 20px;border-top:1px solid var(--yelbr);background:var(--yelbg)}.ai-draft h4{font-size:14px;color:var(--yel);margin-bottom:8px}.ai-draft p{font-size:15px;white-space:pre-wrap}.ai-actions{display:flex;gap:8px;margin-top:10px}
+.compose{padding:14px 20px;border-top:1px solid var(--line);background:var(--sur)}.targets{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}.targets button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px;font-weight:750;color:var(--muted);cursor:pointer}.targets button.active{background:var(--grnbg);color:var(--grn);border-color:var(--grnbr)}
+.compose-row{display:flex;gap:10px}.compose textarea{flex:1;height:60px;border:1px solid var(--line2);border-radius:10px;padding:10px;background:var(--bg);resize:none}.send{border:0;background:var(--grn);color:white;border-radius:10px;padding:0 18px;font-weight:850}.compose-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.info{border-left:1px solid var(--line);padding:18px;overflow:auto}.info-sec{margin-bottom:24px}.info-sec h3{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}.row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:8px 0}.row span:first-child{color:var(--muted)}.row span:last-child{text-align:right;font-weight:700}.action{width:100%;min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--bg);text-align:left;padding:0 12px;margin-bottom:8px;font-weight:750;cursor:pointer}.history{border-left:2px solid var(--line2);padding-left:12px}.history div{padding:0 0 10px}.history strong{display:block;font-size:14px}.history span{font-size:13px;color:var(--muted)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:24px;z-index:20}.modal.open{display:flex}.modal-panel{width:min(860px,96vw);max-height:86vh;background:var(--sur);border-radius:16px;overflow:auto}.modal-head{display:flex;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}.modal-head h3{flex:1}.modal-body{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px 22px}.step{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}.step h4{font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}.step p{font-size:15px;margin-bottom:8px}.decision{display:grid;grid-template-columns:1fr 1fr;gap:8px}.decision button{border:1px solid var(--line);border-radius:9px;background:var(--sur);padding:9px;font-weight:800;text-align:left}.decision button.active{background:var(--grnbg);color:var(--grn);border-color:var(--grnbr)}.step textarea{width:100%;min-height:82px;border:1px solid var(--line2);border-radius:10px;background:var(--sur);padding:10px;resize:vertical}.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:16px 22px;border-top:1px solid var(--line)}
+.hidden{display:none}
+@media(max-width:1100px){.app{grid-template-columns:1fr}.sidebar{display:none}.topbar{height:auto;padding:20px;align-items:flex-start;flex-direction:column}.kpi-grid{grid-template-columns:1fr}.ops-grid,.support-layout{grid-template-columns:1fr}.info{border-left:0;border-top:1px solid var(--line)}}
+</style>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><h1>PRONTO</h1><p>Centro de mando</p></div>
+    <nav class="nav">
+      <div class="nav-group">
+        <div class="nav-title">Operación</div>
+        <button class="nav-btn active" data-view="home" onclick="switchView('home')">⌘ Founder home</button>
+        <button class="nav-btn" data-view="support" onclick="switchView('support')">☏ Soporte vivo</button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-title">Finanzas</div>
+        <button class="nav-btn" data-view="money" onclick="switchView('money')">◎ Dinero</button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-title">Plataforma</div>
+        <button class="nav-btn" data-view="market" onclick="switchView('market')">⌖ Marketplace</button>
+        <button class="nav-btn" data-view="health" onclick="switchView('health')">⌁ Salud app</button>
+      </div>
+    </nav>
+    <div class="env">⚗ STAGING</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="page-kicker">Centro de Mando</div>
+        <div class="page-title" id="page-title">Founder home</div>
+        <div class="page-sub">Lunes 01 jun 2026 · Staging</div>
+      </div>
+      <div class="top-actions">
+        <button class="top-btn">⚛ Interpretar con IA ↗</button>
+        <button class="top-btn">↻ Actualizar</button>
+        <button class="top-btn icon-only">•••</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="kpis" onclick="switchTab('kpis')">▥ KPIs</button>
+      <button class="tab" data-tab="alerts" onclick="switchTab('alerts')">⚠ Alertas <span class="bubble red">8</span></button>
+      <button class="tab" data-tab="tasks" onclick="switchTab('tasks')">☑ Tareas críticas <span class="bubble ora">7</span></button>
+      <button class="tab" data-tab="tickets" onclick="switchTab('tickets')">☞ Tickets abiertos <span class="bubble red">34</span></button>
+    </div>
+
+    <section class="content view" id="view-home">
+      <h2 class="section-title">KPIs financieros · Hoy</h2>
+      <div class="kpi-grid">
+        <div class="card"><div class="card-label">GMV hoy</div><div class="card-value">$48,320</div><div class="card-note green">+12% vs ayer</div></div>
+        <div class="card"><div class="card-label">GMV este mes</div><div class="card-value">$312,850</div><div class="card-note red">-3% vs mes ant.</div></div>
+        <div class="card"><div class="card-label">Revenue PRONTO hoy</div><div class="card-value green">$7,248</div><div class="card-note">Comisión 15%</div></div>
+        <div class="card"><div class="card-label">Revenue este mes</div><div class="card-value green">$46,928</div><div class="card-note green">+8%</div></div>
+        <div class="card"><div class="card-label">Dinero retenido</div><div class="card-value orange">$21,400</div><div class="card-note red">3 pagos +48h</div></div>
+        <div class="card"><div class="card-label">Payouts liberados</div><div class="card-value">$198,320</div><div class="card-note">Este mes</div></div>
+        <div class="card"><div class="card-label">Reembolsos</div><div class="card-value red">$4,180</div><div class="card-note red">+2 esta semana</div></div>
+        <div class="card"><div class="card-label">Payouts fallidos</div><div class="card-value red">3</div><div class="card-note">Requieren acción</div></div>
+      </div>
+
+      <h2 class="section-title">KPIs operativos · Hoy</h2>
+      <div class="kpi-grid">
+        <div class="card"><div class="card-label">Solicitudes creadas</div><div class="card-value">127</div></div>
+        <div class="card"><div class="card-label">Servicios completados</div><div class="card-value green">89</div><div class="card-note green">70% conversión</div></div>
+        <div class="card"><div class="card-label">Cancelaciones</div><div class="card-value orange">21</div><div class="card-note">16.5% tasa</div></div>
+        <div class="card"><div class="card-label">Disputas abiertas</div><div class="card-value red">11</div></div>
+        <div class="card"><div class="card-label">Tickets abiertos</div><div class="card-value">34</div></div>
+        <div class="card"><div class="card-label">Proveedores activos</div><div class="card-value">203</div></div>
+      </div>
+
+      <div class="ops-grid">
+        <div class="panel">
+          <h3>Atención requerida</h3>
+          <div class="task"><span class="dot red"></span><div><strong>D-0089 · SLA vencido</strong><span>$3,200 retenidos · falta evidencia proveedor · resolver hoy.</span></div><span class="pill red">Crítica</span></div>
+          <div class="task"><span class="dot red"></span><div><strong>TKT-0312 · Payout fallido</strong><span>$2,850 bloqueados · CLABE inválida · proveedor esperando.</span></div><span class="pill red">Crítica</span></div>
+          <div class="task"><span class="dot ora"></span><div><strong>D-0091 · Reembolso solicitado</strong><span>Plomería · 18h abierto · revisar evidencia cliente.</span></div><span class="pill ora">Alta</span></div>
+        </div>
+        <div class="panel">
+          <h3>Interpretación IA</h3>
+          <div class="task"><span class="dot ora"></span><div><strong>Eléctrico con riesgo</strong><span>4 quejas en 7 días · proveedor con score 2.1/5.</span></div></div>
+          <div class="task"><span class="dot blu"></span><div><strong>Storage 503</strong><span>Bloqueó evidencia de proveedor · revisar reintentos y fallback.</span></div></div>
+          <div class="task"><span class="dot red"></span><div><strong>Dinero retenido alto</strong><span>3 pagos llevan más de 48h sin decisión final.</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content view hidden" id="view-support">
+      <h2 class="section-title">Soporte vivo · Resolución de confianza</h2>
+      <div class="support-layout">
+        <aside class="queue">
+          <div class="queue-head">
+            <h3>Soporte vivo</h3>
+            <p>34 casos abiertos · 4 críticos</p>
+            <div class="periods">
+              <button class="active">Hoy</button><button>7 días</button><button>30 días</button><button>Mes</button><button>Histórico</button><button>Pendientes</button>
+            </div>
+            <div class="mini-kpis">
+              <div class="mini"><strong>34</strong><span>Abiertos</span></div><div class="mini"><strong>6</strong><span>Vencidos</span></div>
+              <div class="mini"><strong>12</strong><span>Resueltos hoy</span></div><div class="mini"><strong>$18.7k</strong><span>Retenido</span></div>
+            </div>
+          </div>
+          <div class="queues"><button class="active">Urgentes</button><button>Pendientes</button><button>Esperando cliente</button><button>Pagos</button></div>
+          <div class="case-list">
+            <div class="case active"><div class="case-top"><span class="case-id">D-0089</span><span class="pill red">Crítica</span></div><h4>Disputa · eléctrico · $3,200</h4><p>SLA vencido · Hace 2 días</p><small>Resolver hoy: evidencia vencida</small></div>
+            <div class="case"><div class="case-top"><span class="case-id">TKT-0312</span><span class="pill red">Crítica</span></div><h4>Payout fallido · $2,850</h4><p>CLABE inválida · Hace 3 días</p><small>Pedir cuenta bancaria válida</small></div>
+            <div class="case"><div class="case-top"><span class="case-id">D-0091</span><span class="pill ora">Alta</span></div><h4>Disputa · plomería · $1,500</h4><p>Reembolso solicitado · 18h</p><small>Revisar evidencia cliente</small></div>
+            <div class="case"><div class="case-top"><span class="case-id">TKT-0309</span><span class="pill ora">Alta</span></div><h4>Queja · cobro excesivo</h4><p>EléctricistaRP · 1 día</p><small>Comparar cotización vs cobro</small></div>
+            <div class="case"><div class="case-top"><span class="case-id">TKT-0301</span><span class="pill">Media</span></div><h4>Bug · pago congela</h4><p>Android 14 · Hace 8h</p><small>Clasificar bug de checkout</small></div>
+            <div class="case"><div class="case-top"><span class="case-id">TKT-0298</span><span class="pill">Media</span></div><h4>Evidencia faltante · D-0085</h4><p>SLA vencido · Hace 4 días</p><small>Cerrar por evidencia insuficiente</small></div>
+          </div>
+        </aside>
+
+        <section class="case-main">
+          <div class="case-bar"><span class="case-id">D-0089</span><h3>Disputa · eléctrico · trabajo incompleto</h3><span class="pill ora">En revisión</span><span class="pill red">SLA vencido</span></div>
+          <div class="money-strip"><span>$3,200 retenidos</span><span>Hace 2 días sin resolución</span><span>Evidencia faltante del proveedor</span><span>Storage 503 bloqueó subida</span></div>
+          <div class="recommend"><div><b>Siguiente acción recomendada</b><strong>Resolver hoy: proveedor no entregó evidencia y el SLA ya venció</strong><p>Revisa evidencia del cliente, confirma dinero retenido y decide reembolso parcial o total. No liberes payout sin evidencia de cierre.</p></div><button class="primary" onclick="openResolution()">Resolver caso</button></div>
+          <div class="evidence"><div class="ev-title">Evidencia del caso</div><div class="ev-row"><div class="ev" onclick="openLightbox('Foto 1 · Antes del trabajo','Subida por cliente · hace 2 días')">Foto 1<span>Antes · cliente</span></div><div class="ev" onclick="openLightbox('Foto 2 · Tablero eléctrico','Subida por cliente · hace 2 días')">Foto 2<span>Tablero · cliente</span></div><div class="ev warn">Error 503 proveedor</div><div class="ev miss">Falta foto cierre</div><div class="ev miss">Falta foto terminado</div></div><div class="ev-actions"><button class="small-btn blue" onclick="requestEvidence()">Solicitar evidencia al proveedor</button><button class="small-btn" onclick="addInternalNote('Agente abrió formulario para subir evidencia manualmente.')">Subir evidencia</button><button class="small-btn" onclick="addInternalNote('Reintentando subida en Firebase Storage para D-0089. Resultado pendiente.')">Reintentar Storage</button></div></div>
+          <div class="chat" id="chat-area">
+            <div class="msg system">Disputa creada automáticamente. Solicitud #SRV-4421 marcada como disputed. Pago $3,200 retenido en custodia. SLA: 48h.</div>
+            <div class="msg client">María García: Hola, el electricista vino pero dejó el trabajo a medias. Instaló solo 2 de los 4 contactos y se fue sin avisar. No quiero pagar el total.<span class="meta">Cliente · hace 2 días</span></div>
+            <div class="note"><strong>Nota interna:</strong> Cliente adjuntó 2 fotos mostrando contactos sin instalar. Proveedor aún no ha respondido ni subido evidencia de cierre.</div>
+            <div class="msg system">Se notificó a EléctricistaRP para que suba evidencia del trabajo realizado. Tiempo límite: 24h. Storage falló al procesar fotos (error 503).<span class="meta">Sistema · hace 1 día</span></div>
+            <div class="msg provider">EléctricistaRP: Sí fui, pero el cliente me pidió que me fuera. Intenté subir fotos pero la app no me dejó.<span class="meta">Proveedor · hace 20h</span></div>
+            <div class="msg client">María García: Eso no es cierto. Él se fue solo, yo estaba en casa todo el día. Por favor necesito que alguien me ayude, llevo 2 días esperando.<span class="meta">Cliente · hace 6h</span></div>
+          </div>
+          <div class="ai-draft" id="ai-draft">
+            <h4>✦ Borrador sugerido por IA · para cliente</h4>
+            <p id="draft-text">Hola María, gracias por tu paciencia. Entendemos tu situación y queremos resolverla lo antes posible.
+
+Hemos revisado el caso y notificado al proveedor para que presente evidencia del trabajo realizado en las próximas horas. Mientras tanto, el pago sigue retenido y protegido.
+
+Te mantendremos informada del avance. Nuestro objetivo es cerrar esto hoy.</p>
+            <div class="ai-actions"><button class="small-btn blue" onclick="useDraft()">Usar este borrador</button><button class="small-btn" onclick="editDraft()">Editar</button><button class="small-btn" onclick="regenerateDraft()">Regenerar</button><button class="small-btn red" onclick="document.getElementById('ai-draft').style.display='none'">Descartar</button></div>
+          </div>
+          <div class="compose">
+            <div class="targets"><button class="active" onclick="setTarget(this,'Cliente')">Cliente</button><button onclick="setTarget(this,'Proveedor')">Proveedor</button><button onclick="setTarget(this,'Ambos')">Ambos</button><button onclick="setTarget(this,'Nota interna')">Nota interna</button></div>
+            <div class="compose-row"><textarea id="compose-text" placeholder="Escribe tu respuesta como agente de soporte..."></textarea><button class="send" onclick="sendMessage()">Enviar</button></div>
+            <div class="compose-tools"><button class="small-btn" onclick="regenerateDraft()">Generar borrador IA</button><button class="small-btn" onclick="setInternalTarget()">Nota interna</button><button class="small-btn green" onclick="openResolution()">Resolver disputa</button><button class="small-btn red" onclick="prepareRefund()">Preparar reembolso</button><button class="small-btn" onclick="prepareRelease()">Liberar pago</button><button class="small-btn red" onclick="addInternalNote('Caso escalado a founder. Motivo: SLA vencido, versiones contradictorias y sin evidencia del proveedor.')">Escalar</button></div>
+          </div>
+        </section>
+
+        <aside class="info">
+          <div class="info-sec"><h3>Caso</h3><div class="row"><span>ID</span><span>D-0089</span></div><div class="row"><span>Tipo</span><span>Disputa</span></div><div class="row"><span>Estado</span><span class="orange">En revisión</span></div><div class="row"><span>Prioridad</span><span class="red">Crítica</span></div><div class="row"><span>Solicitud</span><span>SRV-4421</span></div><div class="row"><span>Categoría</span><span>Eléctrico</span></div><div class="row"><span>Creado</span><span>Hace 2 días</span></div><div class="row"><span>SLA</span><span class="red">Vencido</span></div></div>
+          <div class="info-sec"><h3>Financiero</h3><div class="row"><span>Monto bruto</span><span>$3,200</span></div><div class="row"><span>Retenido</span><span class="red">$3,200</span></div><div class="row"><span>Comisión</span><span>$480</span></div><div class="row"><span>Al proveedor</span><span class="orange">Bloqueado</span></div></div>
+          <div class="info-sec"><h3>Cliente</h3><div class="row"><span>Nombre</span><span>María García</span></div><div class="row"><span>ID</span><span>user_9823</span></div><div class="row"><span>Disputas</span><span>1 total</span></div><div class="row"><span>Servicios</span><span>8 completados</span></div></div>
+          <div class="info-sec"><h3>Proveedor</h3><div class="row"><span>Nombre</span><span>EléctricistaRP</span></div><div class="row"><span>Score</span><span class="red">2.1 / 5</span></div><div class="row"><span>Quejas</span><span class="red">4 en 7 días</span></div><div class="row"><span>Estado</span><span class="orange">En revisión</span></div></div>
+          <div class="info-sec"><h3>Checklist</h3><div class="row"><span>Chat</span><span>✓</span></div><div class="row"><span>Evidencia cliente</span><span>✓</span></div><div class="row"><span>Evidencia proveedor</span><span class="red">Falta</span></div><div class="row"><span>Mensaje final</span><span class="orange">Pendiente</span></div></div>
+          <div class="info-sec"><h3>Historial</h3><div class="history"><div><strong>Disputa abierta</strong><span>Hace 2 días · sistema</span></div><div><strong>Pago retenido</strong><span>$3,200 · custodia</span></div><div><strong>Evidencia solicitada</strong><span>Proveedor · hace 1 día</span></div><div><strong>Storage falló</strong><span>Error 503 · evidencia proveedor</span></div></div></div>
+          <div class="info-sec"><h3>Acciones</h3><button class="action" onclick="requestEvidence()">Solicitar evidencia</button><button class="action" onclick="openResolution()">Resolver caso guiado</button><button class="action" onclick="prepareRefund()">Preparar reembolso</button><button class="action" onclick="prepareRelease()">Preparar liberación</button><button class="action" onclick="addInternalNote('Suspensión temporal iniciada para EléctricistaRP. 4 quejas en 7 días, score 2.1/5.')">Suspender proveedor</button><button class="action" onclick="addInternalNote('Caso escalado a founder por SLA vencido y evidencia insuficiente.')">Escalar caso</button></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="content view hidden" id="view-money"><h2 class="section-title">Dinero</h2><div class="kpi-grid"><div class="card"><div class="card-label">GMV mes</div><div class="card-value">$312,850</div></div><div class="card"><div class="card-label">Dinero retenido</div><div class="card-value orange">$21,400</div></div><div class="card"><div class="card-label">Reembolsos</div><div class="card-value red">$4,180</div></div></div></section>
+    <section class="content view hidden" id="view-market"><h2 class="section-title">Marketplace</h2><div class="kpi-grid"><div class="card"><div class="card-label">Proveedores activos</div><div class="card-value">203</div></div><div class="card"><div class="card-label">Zonas con demanda</div><div class="card-value">12</div></div><div class="card"><div class="card-label">Categorías con riesgo</div><div class="card-value orange">3</div></div></div></section>
+    <section class="content view hidden" id="view-health"><h2 class="section-title">Salud app</h2><div class="kpi-grid"><div class="card"><div class="card-label">Errores críticos</div><div class="card-value red">4</div></div><div class="card"><div class="card-label">Storage 503</div><div class="card-value orange">1</div></div><div class="card"><div class="card-label">Usuarios afectados</div><div class="card-value">9</div></div></div></section>
+  </main>
+</div>
+
+<div class="modal" id="resolution-modal">
+  <div class="modal-panel">
+    <div class="modal-head"><h3>Resolver caso D-0089</h3><span class="pill red">SLA vencido</span></div>
+    <div class="modal-body">
+      <div class="step"><h4>1. Diagnóstico</h4><p>Cliente reporta trabajo incompleto. Proveedor contradice versión y no entregó evidencia de cierre.</p><p><strong>Riesgo:</strong> cliente pagó $3,200 y lleva 2 días esperando resolución.</p></div>
+      <div class="step"><h4>2. Evidencia</h4><p>Cliente: 2 fotos válidas. Proveedor: subida fallida por Storage 503 y sin foto final.</p><p><strong>Regla:</strong> no liberar payout completo sin evidencia mínima del proveedor.</p></div>
+      <div class="step"><h4>3. Dinero</h4><p>Monto retenido: $3,200. Comisión PRONTO: $480. Payout proveedor: $2,720 bloqueado.</p></div>
+      <div class="step"><h4>4. Decisión</h4><div class="decision"><button class="active">Reembolso parcial</button><button>Reembolso total</button><button>Liberar proveedor</button><button>Escalar</button></div></div>
+      <div class="step"><h4>5. Mensaje cliente</h4><textarea>María, revisamos tu caso y vamos a aplicar un reembolso parcial por la parte no completada del servicio.</textarea></div>
+      <div class="step"><h4>6. Nota interna</h4><textarea>Decisión basada en evidencia del cliente, SLA vencido y ausencia de evidencia de cierre por parte del proveedor.</textarea></div>
+    </div>
+    <div class="modal-foot"><button class="top-btn" onclick="closeResolution()">Cancelar</button><button class="top-btn" onclick="applyResolution()">Aplicar resolución</button></div>
+  </div>
+</div>
+
+<script>
+const titles={home:'Founder home',support:'Soporte vivo',money:'Dinero',market:'Marketplace',health:'Salud app'};
+let currentTarget='Cliente';
+const drafts=[
+`Hola María, gracias por tu paciencia. Entendemos tu situación y queremos resolverla lo antes posible.
+
+Hemos revisado el caso y notificado al proveedor para que presente evidencia del trabajo realizado en las próximas horas. Mientras tanto, el pago sigue retenido y protegido.
+
+Te mantendremos informada del avance. Nuestro objetivo es cerrar esto hoy.`,
+`María, hemos recibido tu reporte y lo tomamos muy en serio. El pago de $3,200 permanece retenido hasta que resolvamos la situación.
+
+Solicitamos al proveedor evidencia fotográfica. Si en las próximas 12 horas no la recibimos, iniciaremos el proceso de reembolso parcial a tu favor.`,
+`Hola María, lamentamos los inconvenientes. Hemos escalado tu caso a prioridad crítica.
+
+Basándonos en la evidencia que nos enviaste, estamos evaluando un reembolso parcial por el trabajo no completado. Te confirmamos el monto en las próximas 2 horas.`
+];
+let draftIndex=0;
+function switchView(view){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+  document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
+  document.getElementById('view-'+view).classList.remove('hidden');
+  document.getElementById('page-title').textContent=titles[view]||'Founder home';
+}
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===tab));
+  if(tab==='tickets'||tab==='tasks'||tab==='alerts')switchView('support');
+  else switchView('home');
+}
+function openResolution(){document.getElementById('resolution-modal').classList.add('open')}
+function closeResolution(){document.getElementById('resolution-modal').classList.remove('open')}
+function addInternalNote(text){
+  const chat=document.getElementById('chat-area');
+  if(!chat)return;
+  const note=document.createElement('div');
+  note.className='note';
+  note.innerHTML='<strong>Nota interna:</strong> '+text;
+  chat.appendChild(note);
+  chat.scrollTop=chat.scrollHeight;
+}
+function setTarget(btn,target){
+  document.querySelectorAll('.targets button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentTarget=target;
+  document.getElementById('compose-text').placeholder=target==='Nota interna'?'Nota interna solo visible para PRONTO...':'Escribe tu respuesta para '+target.toLowerCase()+'...';
+}
+function setInternalTarget(){
+  const internal=[...document.querySelectorAll('.targets button')].find(b=>b.textContent==='Nota interna');
+  if(internal)setTarget(internal,'Nota interna');
+}
+function sendMessage(){
+  const input=document.getElementById('compose-text');
+  const text=input.value.trim();
+  if(!text)return;
+  const chat=document.getElementById('chat-area');
+  const msg=document.createElement('div');
+  if(currentTarget==='Nota interna'){
+    msg.className='note';
+    msg.innerHTML='<strong>Nota interna:</strong> '+text;
+  }else{
+    msg.className='msg agent';
+    msg.innerHTML='PRONTO soporte a '+currentTarget+': '+text+'<span class="meta">Ahora · agente de soporte</span>';
+  }
+  chat.appendChild(msg);
+  input.value='';
+  chat.scrollTop=chat.scrollHeight;
+}
+function useDraft(){
+  document.getElementById('compose-text').value=document.getElementById('draft-text').innerText;
+}
+function editDraft(){useDraft();document.getElementById('compose-text').focus();}
+function regenerateDraft(){
+  draftIndex=(draftIndex+1)%drafts.length;
+  document.getElementById('draft-text').innerText=drafts[draftIndex];
+  document.getElementById('ai-draft').style.display='block';
+}
+function requestEvidence(){
+  currentTarget='Proveedor';
+  const chat=document.getElementById('chat-area');
+  const msg=document.createElement('div');
+  msg.className='msg agent';
+  msg.innerHTML='PRONTO soporte a Proveedor: Necesitamos que subas evidencia fotográfica del trabajo realizado en las próximas 12 horas. Si no recibimos evidencia suficiente, la disputa puede resolverse a favor del cliente.<span class="meta">Ahora · agente de soporte</span>';
+  chat.appendChild(msg);
+  chat.scrollTop=chat.scrollHeight;
+}
+function prepareRefund(){
+  openResolution();
+  addInternalNote('Reembolso preparado: requiere confirmar monto, mensaje al cliente y efecto sobre payout.');
+}
+function prepareRelease(){
+  openResolution();
+  addInternalNote('Liberación de pago preparada. Validar evidencia antes de confirmar payout al proveedor.');
+}
+function openLightbox(title,meta){
+  addInternalNote('Evidencia consultada: '+title+' · '+meta);
+}
+function applyResolution(){
+  const chat=document.getElementById('chat-area');
+  if(chat){
+    const note=document.createElement('div');
+    note.className='note';
+    note.innerHTML='<strong>Resolución aplicada:</strong> reembolso parcial registrado con nota interna, mensaje al cliente y decisión financiera.';
+    chat.appendChild(note);
+    const msg=document.createElement('div');
+    msg.className='msg agent';
+    msg.innerHTML='PRONTO soporte a Cliente: María, revisamos tu caso y vamos a aplicar un reembolso parcial por la parte no completada del servicio. Te mantendremos informada del proceso.<span class="meta">Ahora · agente de soporte</span>';
+    chat.appendChild(msg);
+    chat.scrollTop=chat.scrollHeight;
+  }
+  closeResolution();
+}
+</script>
+</html>

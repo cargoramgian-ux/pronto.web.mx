@@ -1,0 +1,613 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --c-bg:#f8f7f4;--c-surface:#ffffff;--c-border:rgba(0,0,0,0.08);--c-border-md:rgba(0,0,0,0.14);
+  --c-text:#1a1a18;--c-muted:#6b6b65;--c-faint:#a0a09a;
+  --c-red:#c92b2b;--c-red-bg:#fef2f2;--c-red-border:#f7c1c1;
+  --c-orange:#b35a0a;--c-orange-bg:#fff4e6;--c-orange-border:#fac775;
+  --c-yellow:#8a6c00;--c-yellow-bg:#fffbe6;--c-yellow-border:#fae8a0;
+  --c-green:#1e7a45;--c-green-bg:#f0f9f4;--c-green-border:#9fe1cb;
+  --c-blue:#1856a0;--c-blue-bg:#eef4fc;--c-blue-border:#b5d4f4;
+  --c-teal:#0f6e56;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --c-bg:#1a1a18;--c-surface:#242422;--c-border:rgba(255,255,255,0.08);--c-border-md:rgba(255,255,255,0.14);
+    --c-text:#f0efe8;--c-muted:#a0a09a;--c-faint:#6b6b65;
+    --c-red:#f09595;--c-red-bg:#501313;--c-red-border:#791f1f;
+    --c-orange:#fac775;--c-orange-bg:#412402;--c-orange-border:#633806;
+    --c-yellow:#fae8a0;--c-yellow-bg:#2e2500;--c-yellow-border:#8a6c00;
+    --c-green:#9fe1cb;--c-green-bg:#04342c;--c-green-border:#0f6e56;
+    --c-blue:#85b7eb;--c-blue-bg:#042c53;--c-blue-border:#185fa5;
+    --c-teal:#5dcaa5;
+  }
+}
+body,html{font-family:var(--font-sans,'system-ui');background:var(--c-bg);color:var(--c-text);font-size:13px;line-height:1.5}
+.shell{display:flex;height:100vh;min-height:600px;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:170px;flex-shrink:0;background:var(--c-surface);border-right:0.5px solid var(--c-border);display:flex;flex-direction:column;padding:14px 0}
+.logo{padding:0 14px 14px;border-bottom:0.5px solid var(--c-border);margin-bottom:6px}
+.logo span{font-size:15px;font-weight:500;letter-spacing:-.3px}
+.logo small{display:block;font-size:10px;color:var(--c-muted);margin-top:1px}
+.nav-section{font-size:10px;color:var(--c-faint);padding:10px 14px 3px;text-transform:uppercase;letter-spacing:.08em}
+.nav-item{display:flex;align-items:center;gap:7px;padding:7px 14px;cursor:pointer;color:var(--c-muted);font-size:12px;transition:background .1s}
+.nav-item:hover{background:var(--c-border);color:var(--c-text)}
+.nav-item.active{background:var(--c-border);color:var(--c-text);font-weight:500}
+.nav-item i{font-size:14px}
+.env-badge{margin:auto 14px 14px;padding:5px 9px;background:var(--c-yellow-bg);border:0.5px solid var(--c-yellow-border);border-radius:6px;font-size:10px;color:var(--c-yellow);font-weight:500}
+
+/* MAIN */
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:11px 18px;background:var(--c-surface);border-bottom:0.5px solid var(--c-border);flex-shrink:0}
+.topbar-title{font-size:14px;font-weight:500}
+.topbar-meta{font-size:11px;color:var(--c-muted)}
+.btn-sm{padding:5px 11px;border:0.5px solid var(--c-border-md);border-radius:6px;background:var(--c-surface);color:var(--c-text);font-size:11px;cursor:pointer;display:flex;align-items:center;gap:5px}
+.btn-sm:hover{background:var(--c-border)}
+
+/* PAGE WRAPPER */
+.page{display:none;flex:1;overflow:hidden;flex-direction:column}
+.page.active{display:flex}
+
+/* FOUNDER HOME INNER TABS */
+.inner-tabbar{display:flex;gap:0;padding:0 18px;background:var(--c-surface);border-bottom:0.5px solid var(--c-border);flex-shrink:0;overflow-x:auto}
+.inner-tab{padding:10px 16px;font-size:12px;color:var(--c-muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-0.5px;white-space:nowrap;display:flex;align-items:center;gap:6px;transition:color .1s}
+.inner-tab:hover{color:var(--c-text)}
+.inner-tab.active{color:var(--c-text);font-weight:500;border-bottom-color:var(--c-text)}
+.inner-tab .badge{font-size:10px;padding:1px 6px;border-radius:10px;font-weight:500}
+.inner-tab .badge.red{background:var(--c-red-bg);color:var(--c-red);border:0.5px solid var(--c-red-border)}
+.inner-tab .badge.orange{background:var(--c-orange-bg);color:var(--c-orange);border:0.5px solid var(--c-orange-border)}
+.inner-tab .badge.neutral{background:var(--c-border);color:var(--c-muted)}
+
+/* INNER VIEWS */
+.inner-view{display:none;flex:1;overflow-y:auto;padding:16px 18px}
+.inner-view.active{display:block}
+
+/* COMMONS */
+.section-title{font-size:11px;font-weight:500;color:var(--c-muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin-bottom:16px}
+.kpi{background:var(--c-surface);border:0.5px solid var(--c-border);border-radius:8px;padding:10px 12px}
+.kpi-label{font-size:10px;color:var(--c-muted);margin-bottom:4px}
+.kpi-value{font-size:20px;font-weight:500;line-height:1}
+.kpi-value.red{color:var(--c-red)}.kpi-value.green{color:var(--c-green)}.kpi-value.orange{color:var(--c-orange)}
+.kpi-sub{font-size:10px;color:var(--c-faint);margin-top:3px}
+.kpi-sub.up{color:var(--c-red)}.kpi-sub.down{color:var(--c-green)}
+
+.alerts-list{display:flex;flex-direction:column;gap:6px}
+.alert-row{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:8px;border:0.5px solid}
+.alert-row.critical{background:var(--c-red-bg);border-color:var(--c-red-border)}
+.alert-row.high{background:var(--c-orange-bg);border-color:var(--c-orange-border)}
+.alert-row.medium{background:var(--c-yellow-bg);border-color:var(--c-yellow-border)}
+.alert-row.low{background:var(--c-blue-bg);border-color:var(--c-blue-border)}
+.alert-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.alert-row.critical .alert-dot{background:var(--c-red)}
+.alert-row.high .alert-dot{background:var(--c-orange)}
+.alert-row.medium .alert-dot{background:var(--c-yellow)}
+.alert-row.low .alert-dot{background:var(--c-blue)}
+.alert-title{font-size:12px;font-weight:500}
+.alert-msg{font-size:11px;color:var(--c-muted);margin-top:1px}
+.alert-row.critical .alert-title{color:var(--c-red)}
+.alert-row.high .alert-title{color:var(--c-orange)}
+.alert-row.medium .alert-title{color:var(--c-yellow)}
+.alert-row.low .alert-title{color:var(--c-blue)}
+
+.tasks-list{display:flex;flex-direction:column;gap:6px}
+.task-row{background:var(--c-surface);border:0.5px solid var(--c-border);border-radius:8px;padding:10px 12px;display:flex;align-items:flex-start;gap:10px;cursor:pointer;transition:border-color .1s}
+.task-row:hover{border-color:var(--c-border-md)}
+.task-row.critical{border-left:3px solid var(--c-red)}
+.task-row.high{border-left:3px solid var(--c-orange)}
+.task-row.medium{border-left:3px solid var(--c-yellow)}
+.task-badge{font-size:9px;padding:2px 6px;border-radius:4px;font-weight:500;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.task-badge.critical{background:var(--c-red-bg);color:var(--c-red);border:0.5px solid var(--c-red-border)}
+.task-badge.high{background:var(--c-orange-bg);color:var(--c-orange);border:0.5px solid var(--c-orange-border)}
+.task-badge.medium{background:var(--c-yellow-bg);color:var(--c-yellow);border:0.5px solid var(--c-yellow-border)}
+.task-body{flex:1;min-width:0}
+.task-title{font-size:12px;font-weight:500}
+.task-desc{font-size:11px;color:var(--c-muted);margin-top:2px}
+.task-meta{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+.task-chip{font-size:10px;color:var(--c-faint);display:flex;align-items:center;gap:3px}
+.task-chip i{font-size:11px}
+.task-action{font-size:10px;padding:4px 8px;border:0.5px solid var(--c-border-md);border-radius:5px;color:var(--c-muted);cursor:pointer;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.task-action:hover{background:var(--c-border);color:var(--c-text)}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.panel{background:var(--c-surface);border:0.5px solid var(--c-border);border-radius:8px;padding:12px}
+.panel-title{font-size:11px;font-weight:500;color:var(--c-muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.07em}
+.mini-table{width:100%;border-collapse:collapse}
+.mini-table th{font-size:10px;color:var(--c-faint);text-align:left;padding:0 0 6px;border-bottom:0.5px solid var(--c-border);font-weight:400}
+.mini-table td{font-size:11px;color:var(--c-text);padding:6px 0;border-bottom:0.5px solid var(--c-border)}
+.mini-table tr:last-child td{border-bottom:none}
+.mini-table td.muted{color:var(--c-muted)}
+.status-pill{font-size:9px;padding:2px 6px;border-radius:4px;font-weight:500}
+.status-pill.ok{background:var(--c-green-bg);color:var(--c-green);border:0.5px solid var(--c-green-border)}
+.status-pill.warn{background:var(--c-orange-bg);color:var(--c-orange);border:0.5px solid var(--c-orange-border)}
+.status-pill.err{background:var(--c-red-bg);color:var(--c-red);border:0.5px solid var(--c-red-border)}
+.status-pill.hold{background:var(--c-yellow-bg);color:var(--c-yellow);border:0.5px solid var(--c-yellow-border)}
+
+/* OTHER PAGES */
+.page-content{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.ticket-row{background:var(--c-surface);border:0.5px solid var(--c-border);border-radius:8px;padding:10px 14px;display:flex;gap:10px;align-items:flex-start}
+.ticket-row.critical{border-left:3px solid var(--c-red)}
+.ticket-row.high{border-left:3px solid var(--c-orange)}
+.ticket-num{font-size:10px;color:var(--c-faint);font-family:var(--font-mono);white-space:nowrap;margin-top:4px}
+.ticket-body{flex:1;min-width:0}
+.ticket-title{font-size:12px;font-weight:500}
+.ticket-sub{font-size:11px;color:var(--c-muted);margin-top:2px}
+.ticket-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.tact{font-size:10px;padding:3px 7px;border:0.5px solid var(--c-border-md);border-radius:5px;color:var(--c-muted);cursor:pointer}
+.tact:hover{background:var(--c-border);color:var(--c-text)}
+.tact.primary{background:var(--c-blue-bg);border-color:var(--c-blue-border);color:var(--c-blue)}
+.money-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.money-kpi{background:var(--c-surface);border:0.5px solid var(--c-border);border-radius:8px;padding:10px 12px}
+.money-kpi .lbl{font-size:10px;color:var(--c-muted);margin-bottom:3px}
+.money-kpi .val{font-size:17px;font-weight:500}
+.money-kpi .val.red{color:var(--c-red)}.money-kpi .val.green{color:var(--c-green)}.money-kpi .val.orange{color:var(--c-orange)}
+.progress-bar{background:var(--c-border);border-radius:3px;height:4px;overflow:hidden;margin-top:6px}
+.progress-bar div{height:100%;border-radius:3px;background:var(--c-teal)}
+.zone-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:0.5px solid var(--c-border)}
+.zone-row:last-child{border-bottom:none}
+.zone-name{font-size:12px;flex:1}
+.zone-bar-wrap{flex:2}
+.zone-count{font-size:11px;color:var(--c-muted);width:28px;text-align:right}
+.h-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.h-kpi{background:var(--c-surface);border:0.5px solid var(--c-border);border-radius:8px;padding:10px 12px}
+.h-kpi .lbl{font-size:10px;color:var(--c-muted);margin-bottom:3px}
+.h-kpi .val{font-size:20px;font-weight:500}
+.h-kpi .val.ok{color:var(--c-green)}.h-kpi .val.warn{color:var(--c-orange)}.h-kpi .val.err{color:var(--c-red)}
+.error-row{background:var(--c-surface);border:0.5px solid var(--c-border);border-radius:8px;padding:9px 12px;display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}
+.error-sev{font-size:9px;padding:2px 6px;border-radius:4px;font-weight:500;flex-shrink:0;margin-top:1px}
+.error-sev.critical{background:var(--c-red-bg);color:var(--c-red);border:0.5px solid var(--c-red-border)}
+.error-sev.high{background:var(--c-orange-bg);color:var(--c-orange);border:0.5px solid var(--c-orange-border)}
+.error-sev.medium{background:var(--c-yellow-bg);color:var(--c-yellow);border:0.5px solid var(--c-yellow-border)}
+.error-body{flex:1;min-width:0}
+.error-msg{font-size:11px;font-weight:500;font-family:var(--font-mono)}
+.error-meta{font-size:10px;color:var(--c-muted);margin-top:3px}
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 12px;background:var(--c-surface);border:0.5px solid var(--c-border);border-radius:8px}
+.filter-bar select{font-size:11px;color:var(--c-text);background:var(--c-bg);border:0.5px solid var(--c-border-md);border-radius:5px;padding:4px 8px;height:26px}
+.filter-bar label{font-size:11px;color:var(--c-muted)}
+</style>
+
+<h2 class="sr-only">PRONTO — Dashboard interno founder</h2>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo"><span>PRONTO</span><small>Centro de mando</small></div>
+    <div class="nav-section">Operación</div>
+    <div class="nav-item active" onclick="switchPage('home')"><i class="ti ti-layout-dashboard" aria-hidden="true"></i>Founder home</div>
+    <div class="nav-item" onclick="switchPage('soporte')"><i class="ti ti-headset" aria-hidden="true"></i>Soporte vivo</div>
+    <div class="nav-section">Finanzas</div>
+    <div class="nav-item" onclick="switchPage('dinero')"><i class="ti ti-coin" aria-hidden="true"></i>Dinero</div>
+    <div class="nav-section">Plataforma</div>
+    <div class="nav-item" onclick="switchPage('marketplace')"><i class="ti ti-map-pin" aria-hidden="true"></i>Marketplace</div>
+    <div class="nav-item" onclick="switchPage('salud')"><i class="ti ti-activity" aria-hidden="true"></i>Salud app</div>
+    <div class="env-badge"><i class="ti ti-flask" aria-hidden="true"></i> STAGING</div>
+  </aside>
+
+  <div class="main">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="page-title">Founder home</div>
+        <div class="topbar-meta">Lunes 01 jun 2026 · Staging</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-sm" onclick="sendPrompt('Analiza el estado actual del dashboard de PRONTO y dime qué debo resolver primero')"><i class="ti ti-brain" aria-hidden="true"></i>Interpretar con IA ↗</button>
+        <button class="btn-sm"><i class="ti ti-refresh" aria-hidden="true"></i>Actualizar</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         FOUNDER HOME PAGE
+    ══════════════════════════════════════ -->
+    <div class="page active" id="page-home">
+      <!-- Inner tab bar -->
+      <div class="inner-tabbar">
+        <div class="inner-tab active" onclick="switchInner('kpis')"><i class="ti ti-chart-bar" aria-hidden="true"></i>KPIs</div>
+        <div class="inner-tab" onclick="switchInner('alertas')"><i class="ti ti-alert-triangle" aria-hidden="true"></i>Alertas <span class="badge red">8</span></div>
+        <div class="inner-tab" onclick="switchInner('tareas')"><i class="ti ti-checkbox" aria-hidden="true"></i>Tareas críticas <span class="badge orange">7</span></div>
+        <div class="inner-tab" onclick="switchInner('tickets')"><i class="ti ti-messages" aria-hidden="true"></i>Tickets abiertos <span class="badge red">34</span></div>
+        <div class="inner-tab" onclick="switchInner('disputas')"><i class="ti ti-shield-exclamation" aria-hidden="true"></i>Disputas <span class="badge red">11</span></div>
+        <div class="inner-tab" onclick="switchInner('pagos')"><i class="ti ti-credit-card" aria-hidden="true"></i>Pagos recientes <span class="badge neutral">5</span></div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="inner-view active" id="inner-kpis">
+        <div class="section-title" style="margin-bottom:8px">KPIs financieros · hoy</div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">GMV hoy</div><div class="kpi-value">$48,320</div><div class="kpi-sub down">+12% vs ayer</div></div>
+          <div class="kpi"><div class="kpi-label">GMV este mes</div><div class="kpi-value">$312,850</div><div class="kpi-sub up">−3% vs mes ant.</div></div>
+          <div class="kpi"><div class="kpi-label">Revenue PRONTO hoy</div><div class="kpi-value green">$7,248</div><div class="kpi-sub">Comisión 15%</div></div>
+          <div class="kpi"><div class="kpi-label">Revenue este mes</div><div class="kpi-value green">$46,928</div><div class="kpi-sub down">+8%</div></div>
+          <div class="kpi"><div class="kpi-label">Dinero retenido</div><div class="kpi-value orange">$21,400</div><div class="kpi-sub up">3 pagos +48h</div></div>
+          <div class="kpi"><div class="kpi-label">Payouts liberados</div><div class="kpi-value">$198,320</div><div class="kpi-sub">Este mes</div></div>
+          <div class="kpi"><div class="kpi-label">Reembolsos</div><div class="kpi-value red">$4,180</div><div class="kpi-sub up">+2 esta semana</div></div>
+          <div class="kpi"><div class="kpi-label">Payouts fallidos</div><div class="kpi-value red">3</div><div class="kpi-sub">Requieren acción</div></div>
+        </div>
+        <div class="section-title" style="margin-bottom:8px;margin-top:4px">KPIs operativos · hoy</div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">Solicitudes creadas</div><div class="kpi-value">127</div></div>
+          <div class="kpi"><div class="kpi-label">Servicios completados</div><div class="kpi-value green">89</div><div class="kpi-sub down">70% conversión</div></div>
+          <div class="kpi"><div class="kpi-label">Cancelaciones</div><div class="kpi-value orange">21</div><div class="kpi-sub">16.5% tasa</div></div>
+          <div class="kpi"><div class="kpi-label">Disputas abiertas</div><div class="kpi-value red">11</div><div class="kpi-sub up">8.7% tasa ⚠</div></div>
+          <div class="kpi"><div class="kpi-label">Tickets abiertos</div><div class="kpi-value">34</div><div class="kpi-sub up">Carga alta</div></div>
+          <div class="kpi"><div class="kpi-label">Proveedores activos</div><div class="kpi-value">203</div></div>
+          <div class="kpi"><div class="kpi-label">Ticket promedio</div><div class="kpi-value">$543</div></div>
+          <div class="kpi"><div class="kpi-label">T. aceptación prom.</div><div class="kpi-value">8.2m</div></div>
+        </div>
+      </div>
+
+      <!-- ALERTAS -->
+      <div class="inner-view" id="inner-alertas">
+        <div class="section-title">Interpretación automática · 8 alertas activas</div>
+        <div class="alerts-list">
+          <div class="alert-row critical"><div class="alert-dot"></div><div><div class="alert-title">Tasa de disputa por encima del umbral</div><div class="alert-msg">8.7% de disputas (umbral: 8%). Se detectan 3 casos relacionados con plomería en Cuauhtémoc.</div></div></div>
+          <div class="alert-row high"><div class="alert-dot"></div><div><div class="alert-title">Dinero retenido: $21,400 MXN sin liberar</div><div class="alert-msg">3 pagos llevan más de 48 horas retenidos. Revisar disputas asociadas antes de liberar.</div></div></div>
+          <div class="alert-row high"><div class="alert-dot"></div><div><div class="alert-title">Proveedor "EléctricistaRP" con 4 quejas en 7 días</div><div class="alert-msg">Múltiples clientes reportan llegada tardía y cobros fuera de cotización.</div></div></div>
+          <div class="alert-row high"><div class="alert-dot"></div><div><div class="alert-title">3 payouts fallidos pendientes</div><div class="alert-msg">Falló transferencia SPEI para proveedores ID #P-1042, #P-1089, #P-1103. Clabe inválida.</div></div></div>
+          <div class="alert-row medium"><div class="alert-dot"></div><div><div class="alert-title">Plomería: tasa de cancelación 31% esta semana</div><div class="alert-msg">Muy por encima del promedio (16%). Probable escasez de oferta en zona norte.</div></div></div>
+          <div class="alert-row medium"><div class="alert-dot"></div><div><div class="alert-title">7 servicios urgentes sin proveedor asignado</div><div class="alert-msg">Categoría: eléctrico y plomería. Zonas: Iztapalapa, Ecatepec.</div></div></div>
+          <div class="alert-row medium"><div class="alert-dot"></div><div><div class="alert-title">Storage falló al subir evidencia en 2 disputas</div><div class="alert-msg">Error 503 en Firebase Storage · disputas #D-0089 y #D-0091 bloqueadas.</div></div></div>
+          <div class="alert-row low"><div class="alert-dot"></div><div><div class="alert-title">Carga de soporte alta: 34 tickets abiertos</div><div class="alert-msg">Umbral operativo normal: 20. Considerar asignación adicional de agentes.</div></div></div>
+        </div>
+      </div>
+
+      <!-- TAREAS CRÍTICAS -->
+      <div class="inner-view" id="inner-tareas">
+        <div class="section-title">Tareas críticas · atención requerida · 7 abiertas</div>
+        <div class="tasks-list">
+          <div class="task-row critical">
+            <span class="task-badge critical">Crítica</span>
+            <div class="task-body">
+              <div class="task-title">Disputa activa sin evidencia — $3,200 retenidos</div>
+              <div class="task-desc">Solicitud #SRV-4421 · Cliente reporta trabajo incompleto. Proveedor no subió fotos. Evidencia requerida por sistema.</div>
+              <div class="task-meta">
+                <span class="task-chip"><i class="ti ti-user" aria-hidden="true"></i>user_9823</span>
+                <span class="task-chip"><i class="ti ti-tool" aria-hidden="true"></i>EléctricistaRP</span>
+                <span class="task-chip"><i class="ti ti-clock" aria-hidden="true"></i>Hace 2 días</span>
+                <span class="task-chip"><i class="ti ti-coin" aria-hidden="true"></i>$3,200 MXN</span>
+              </div>
+            </div>
+            <span class="task-action">Solicitar evidencia →</span>
+          </div>
+          <div class="task-row critical">
+            <span class="task-badge critical">Crítica</span>
+            <div class="task-body">
+              <div class="task-title">Payout fallido · Clabe inválida · $2,850 retenidos</div>
+              <div class="task-desc">Proveedor #P-1042 tiene clabe bancaria inválida. El payout no se pudo liberar.</div>
+              <div class="task-meta">
+                <span class="task-chip"><i class="ti ti-tool" aria-hidden="true"></i>#P-1042</span>
+                <span class="task-chip"><i class="ti ti-clock" aria-hidden="true"></i>Hace 3 días</span>
+                <span class="task-chip"><i class="ti ti-coin" aria-hidden="true"></i>$2,850 MXN</span>
+              </div>
+            </div>
+            <span class="task-action">Contactar proveedor →</span>
+          </div>
+          <div class="task-row high">
+            <span class="task-badge high">Alta</span>
+            <div class="task-body">
+              <div class="task-title">Proveedor con múltiples quejas · riesgo de suspensión</div>
+              <div class="task-desc">EléctricistaRP acumula 4 quejas en 7 días: cobro excesivo ×2, llegada tardía ×1, trabajo incompleto ×1. Score: 2.1/5.</div>
+              <div class="task-meta">
+                <span class="task-chip"><i class="ti ti-tool" aria-hidden="true"></i>EléctricistaRP</span>
+                <span class="task-chip"><i class="ti ti-clock" aria-hidden="true"></i>Último: hace 6h</span>
+              </div>
+            </div>
+            <span class="task-action">Revisar perfil →</span>
+          </div>
+          <div class="task-row high">
+            <span class="task-badge high">Alta</span>
+            <div class="task-body">
+              <div class="task-title">7 servicios urgentes sin cobertura de proveedor</div>
+              <div class="task-desc">Solicitudes urgentes en Iztapalapa y Ecatepec sin proveedor disponible. Eléctrico, plomería. Riesgo de cancelación.</div>
+              <div class="task-meta">
+                <span class="task-chip"><i class="ti ti-map-pin" aria-hidden="true"></i>Iztapalapa / Ecatepec</span>
+                <span class="task-chip"><i class="ti ti-clock" aria-hidden="true"></i>Más antigua: hace 45m</span>
+              </div>
+            </div>
+            <span class="task-action">Asignar manualmente →</span>
+          </div>
+          <div class="task-row high">
+            <span class="task-badge high">Alta</span>
+            <div class="task-body">
+              <div class="task-title">Reembolso solicitado por cliente · $1,500</div>
+              <div class="task-desc">Solicitud #SRV-4380. Cliente solicita reembolso total. Proveedor marcó "en ruta" sin llegar.</div>
+              <div class="task-meta">
+                <span class="task-chip"><i class="ti ti-user" aria-hidden="true"></i>user_7041</span>
+                <span class="task-chip"><i class="ti ti-coin" aria-hidden="true"></i>$1,500 MXN</span>
+                <span class="task-chip"><i class="ti ti-clock" aria-hidden="true"></i>Hace 18h</span>
+              </div>
+            </div>
+            <span class="task-action">Iniciar reembolso →</span>
+          </div>
+          <div class="task-row medium">
+            <span class="task-badge medium">Media</span>
+            <div class="task-body">
+              <div class="task-title">Proveedor pendiente de verificación · 3 días sin respuesta</div>
+              <div class="task-desc">PintorMex PRO completó onboarding pero no ha subido documentos de identidad. Solicitudes bloqueadas.</div>
+              <div class="task-meta">
+                <span class="task-chip"><i class="ti ti-tool" aria-hidden="true"></i>PintorMex PRO</span>
+                <span class="task-chip"><i class="ti ti-clock" aria-hidden="true"></i>Hace 3 días</span>
+              </div>
+            </div>
+            <span class="task-action">Enviar recordatorio →</span>
+          </div>
+          <div class="task-row medium">
+            <span class="task-badge medium">Media</span>
+            <div class="task-body">
+              <div class="task-title">Error de Storage en evidencia de disputa #D-0089</div>
+              <div class="task-desc">Firebase Storage retornó error 503 al subir 3 fotos. Disputa no puede cerrarse sin evidencia.</div>
+              <div class="task-meta">
+                <span class="task-chip"><i class="ti ti-bug" aria-hidden="true"></i>Módulo: storage</span>
+                <span class="task-chip"><i class="ti ti-clock" aria-hidden="true"></i>Hace 5h</span>
+              </div>
+            </div>
+            <span class="task-action">Ver log →</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TICKETS ABIERTOS -->
+      <div class="inner-view" id="inner-tickets">
+        <div class="section-title">Tickets abiertos · 34 en total</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div class="ticket-row critical">
+            <div><div class="task-badge critical">Crítica</div><div class="ticket-num">D-0089</div></div>
+            <div class="ticket-body">
+              <div class="ticket-title">Disputa · eléctrico · $3,200 retenidos · evidencia faltante</div>
+              <div class="ticket-sub">user_9823 vs EléctricistaRP · SRV-4421 · Hace 2 días · <strong>SLA vencido</strong></div>
+              <div class="ticket-actions">
+                <span class="tact primary">Solicitar evidencia</span>
+                <span class="tact">Agregar nota</span>
+                <span class="tact">Resolver disputa</span>
+                <span class="tact">Escalar</span>
+                <span class="tact">Iniciar reembolso</span>
+              </div>
+            </div>
+            <span class="status-pill hold" style="flex-shrink:0">En revisión</span>
+          </div>
+          <div class="ticket-row critical">
+            <div><div class="task-badge critical">Crítica</div><div class="ticket-num">TKT-0312</div></div>
+            <div class="ticket-body">
+              <div class="ticket-title">Payout fallido · $2,850 · Clabe inválida · P-1042</div>
+              <div class="ticket-sub">Sistema automático · Hace 3 días · <strong>SLA vencido</strong></div>
+              <div class="ticket-actions">
+                <span class="tact primary">Liberar pago</span>
+                <span class="tact">Agregar nota</span>
+                <span class="tact">Escalar</span>
+              </div>
+            </div>
+            <span class="status-pill err" style="flex-shrink:0">Nuevo</span>
+          </div>
+          <div class="ticket-row high">
+            <div><div class="task-badge high">Alta</div><div class="ticket-num">D-0091</div></div>
+            <div class="ticket-body">
+              <div class="ticket-title">Disputa · plomería · $1,500 · reembolso solicitado</div>
+              <div class="ticket-sub">user_7041 · SRV-4380 · Hace 18h</div>
+              <div class="ticket-actions">
+                <span class="tact primary">Iniciar reembolso</span>
+                <span class="tact">Agregar nota</span>
+                <span class="tact">Solicitar evidencia</span>
+              </div>
+            </div>
+            <span class="status-pill warn" style="flex-shrink:0">Esp. proveedor</span>
+          </div>
+          <div class="ticket-row high">
+            <div><div class="task-badge high">Alta</div><div class="ticket-num">TKT-0309</div></div>
+            <div class="ticket-body">
+              <div class="ticket-title">Queja cliente · cobro excesivo · EléctricistaRP</div>
+              <div class="ticket-sub">user_5512 · Cotización $800 → Cobrado $1,400 · Hace 1 día</div>
+              <div class="ticket-actions">
+                <span class="tact primary">Revisar cotización</span>
+                <span class="tact">Agregar nota</span>
+                <span class="tact">Escalar</span>
+              </div>
+            </div>
+            <span class="status-pill err" style="flex-shrink:0">Nuevo</span>
+          </div>
+          <div class="ticket-row" style="border-left:3px solid var(--c-yellow)">
+            <div><div class="task-badge medium">Media</div><div class="ticket-num">TKT-0301</div></div>
+            <div class="ticket-body">
+              <div class="ticket-title">Bug · Android · pantalla de pago congela</div>
+              <div class="ticket-sub">user_3892 · v2.4.1 · Android 14 · Hace 8h</div>
+              <div class="ticket-actions">
+                <span class="tact primary">Escalar a tech</span>
+                <span class="tact">Agregar nota</span>
+                <span class="tact">Cerrar caso</span>
+              </div>
+            </div>
+            <span class="status-pill warn" style="flex-shrink:0">En revisión</span>
+          </div>
+          <div class="ticket-row" style="border-left:3px solid var(--c-yellow)">
+            <div><div class="task-badge medium">Media</div><div class="ticket-num">TKT-0298</div></div>
+            <div class="ticket-body">
+              <div class="ticket-title">Evidencia faltante · disputa #D-0085</div>
+              <div class="ticket-sub">Proveedor Plomero247 · SRV-4310 · Hace 4 días · <strong>SLA vencido</strong></div>
+              <div class="ticket-actions">
+                <span class="tact primary">Solicitar evidencia</span>
+                <span class="tact">Cerrar con penalización</span>
+              </div>
+            </div>
+            <span class="status-pill hold" style="flex-shrink:0">Esp. proveedor</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DISPUTAS -->
+      <div class="inner-view" id="inner-disputas">
+        <div class="section-title">Disputas abiertas · 11 total · $8,330 en juego</div>
+        <table class="mini-table" style="background:var(--c-surface);border-radius:8px;overflow:hidden;border:0.5px solid var(--c-border);padding:0 12px;display:table">
+          <thead style="background:var(--c-bg)">
+            <tr>
+              <th style="padding:8px 12px 8px">ID</th>
+              <th style="padding:8px 6px">Categoría</th>
+              <th style="padding:8px 6px">Cliente</th>
+              <th style="padding:8px 6px">Proveedor</th>
+              <th style="padding:8px 6px">Monto</th>
+              <th style="padding:8px 6px">Evidencia</th>
+              <th style="padding:8px 6px">Antigüedad</th>
+              <th style="padding:8px 12px 8px">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="padding:8px 12px;font-family:var(--font-mono);font-size:10px;color:var(--c-muted)">D-0089</td><td style="padding:8px 6px">Eléctrico</td><td style="padding:8px 6px;font-size:11px;color:var(--c-muted)">user_9823</td><td style="padding:8px 6px;font-size:11px;color:var(--c-muted)">EléctricistaRP</td><td style="padding:8px 6px">$3,200</td><td style="padding:8px 6px"><span class="status-pill err">Faltante</span></td><td style="padding:8px 6px;color:var(--c-red);font-size:11px">2 días</td><td style="padding:8px 12px"><span class="status-pill hold">En revisión</span></td></tr>
+            <tr><td style="padding:8px 12px;font-family:var(--font-mono);font-size:10px;color:var(--c-muted)">D-0091</td><td style="padding:8px 6px">Plomería</td><td style="padding:8px 6px;font-size:11px;color:var(--c-muted)">user_7041</td><td style="padding:8px 6px;font-size:11px;color:var(--c-muted)">Plomero247</td><td style="padding:8px 6px">$1,500</td><td style="padding:8px 6px"><span class="status-pill err">Fallida</span></td><td style="padding:8px 6px;color:var(--c-orange);font-size:11px">18h</td><td style="padding:8px 12px"><span class="status-pill warn">Esp. proveedor</span></td></tr>
+            <tr><td style="padding:8px 12px;font-family:var(--font-mono);font-size:10px;color:var(--c-muted)">D-0085</td><td style="padding:8px 6px">Plomería</td><td style="padding:8px 6px;font-size:11px;color:var(--c-muted)">user_2812</td><td style="padding:8px 6px;font-size:11px;color:var(--c-muted)">Plomero247</td><td style="padding:8px 6px">$890</td><td style="padding:8px 6px"><span class="status-pill warn">Parcial</span></td><td style="padding:8px 6px;color:var(--c-red);font-size:11px">4 días</td><td style="padding:8px 12px"><span class="status-pill warn">Esp. cliente</span></td></tr>
+            <tr><td style="padding:8px 12px;font-family:var(--font-mono);font-size:10px;color:var(--c-muted)">D-0083</td><td style="padding:8px 6px">Pintura</td><td style="padding:8px 6px;font-size:11px;color:var(--c-muted)">user_5503</td><td style="padding:8px 6px;font-size:11px;color:var(--c-muted)">ServicioRapido</td><td style="padding:8px 6px">$2,100</td><td style="padding:8px 6px"><span class="status-pill ok">Completa</span></td><td style="padding:8px 6px;color:var(--c-red);font-size:11px">5 días</td><td style="padding:8px 12px"><span class="status-pill hold">En revisión</span></td></tr>
+            <tr><td style="padding:8px 12px;font-family:var(--font-mono);font-size:10px;color:var(--c-muted)">D-0081</td><td style="padding:8px 6px">Eléctrico</td><td style="padding:8px 6px;font-size:11px;color:var(--c-muted)">user_9001</td><td style="padding:8px 6px;font-size:11px;color:var(--c-muted)">TechElec MX</td><td style="padding:8px 6px">$640</td><td style="padding:8px 6px"><span class="status-pill ok">Completa</span></td><td style="padding:8px 6px;color:var(--c-red);font-size:11px">6 días</td><td style="padding:8px 12px"><span class="status-pill warn">Esp. cliente</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- PAGOS RECIENTES -->
+      <div class="inner-view" id="inner-pagos">
+        <div class="section-title">Pagos recientes · últimos 24h</div>
+        <table class="mini-table" style="background:var(--c-surface);border-radius:8px;border:0.5px solid var(--c-border);overflow:hidden;display:table">
+          <thead style="background:var(--c-bg)">
+            <tr>
+              <th style="padding:8px 12px">ID Pago</th>
+              <th style="padding:8px 6px">Solicitud</th>
+              <th style="padding:8px 6px">Cliente</th>
+              <th style="padding:8px 6px">Proveedor</th>
+              <th style="padding:8px 6px">Monto bruto</th>
+              <th style="padding:8px 6px">Comisión</th>
+              <th style="padding:8px 6px">Prov. recibirá</th>
+              <th style="padding:8px 12px">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="padding:8px 12px;font-family:var(--font-mono);font-size:10px;color:var(--c-muted)">PMT-8821</td><td style="padding:8px 6px;font-family:var(--font-mono);font-size:10px;color:var(--c-muted)">SRV-4431</td><td style="padding:8px 6px;font-size:11px;color:var(--c-muted)">user_3312</td><td style="padding:8px 6px;font-size:11px;color:var(--c-muted)">PlomeroEfraín</td><td style="padding:8px 6px">$680</td><td style="padding:8px 6px;color:var(--c-muted)">$102</td><td style="padding:8px 6px">$578</td><td style="padding:8px 12px"><span class="status-pill ok">Capturado</span></td></tr>
+            <tr><td style="padding:8px 12px;font-family:var(--font-mono);font-size:10px;color:var(--c-muted)">PMT-8820</td><td style="padding:8px 6px;font-family:var(--font-mono);font-size:10px;color:var(--c-muted)">SRV-4421</td><td style="padding:8px 6px;font-size:11px;color:var(--c-muted)">user_9823</td><td style="padding:8px 6px;font-size:11px;color:var(--c-muted)">EléctricistaRP</td><td style="padding:8px 6px">$3,200</td><td style="padding:8px 6px;color:var(--c-muted)">$480</td><td style="padding:8px 6px;color:var(--c-orange)">Retenido</td><td style="padding:8px 12px"><span class="status-pill hold">Retenido</span></td></tr>
+            <tr><td style="padding:8px 12px;font-family:var(--font-mono);font-size:10px;color:var(--c-muted)">PMT-8819</td><td style="padding:8px 6px;font-family:var(--font-mono);font-size:10px;color:var(--c-muted)">SRV-4380</td><td style="padding:8px 6px;font-size:11px;color:var(--c-muted)">user_7041</td><td style="padding:8px 6px;font-size:11px;color:var(--c-muted)">Plomero247</td><td style="padding:8px 6px">$1,500</td><td style="padding:8px 6px;color:var(--c-muted)">$225</td><td style="padding:8px 6px;color:var(--c-orange)">Retenido</td><td style="padding:8px 12px"><span class="status-pill warn">En disputa</span></td></tr>
+            <tr><td style="padding:8px 12px;font-family:var(--font-mono);font-size:10px;color:var(--c-muted)">PMT-8818</td><td style="padding:8px 6px;font-family:var(--font-mono);font-size:10px;color:var(--c-muted)">SRV-4418</td><td style="padding:8px 6px;font-size:11px;color:var(--c-muted)">user_4401</td><td style="padding:8px 6px;font-size:11px;color:var(--c-muted)">TechElec MX</td><td style="padding:8px 6px">$420</td><td style="padding:8px 6px;color:var(--c-muted)">$63</td><td style="padding:8px 6px">$357</td><td style="padding:8px 12px"><span class="status-pill ok">Capturado</span></td></tr>
+            <tr><td style="padding:8px 12px;font-family:var(--font-mono);font-size:10px;color:var(--c-muted)">PMT-8817</td><td style="padding:8px 6px;font-family:var(--font-mono);font-size:10px;color:var(--c-muted)">SRV-4415</td><td style="padding:8px 6px;font-size:11px;color:var(--c-muted)">user_2190</td><td style="padding:8px 6px;font-size:11px;color:var(--c-muted)">CerrajeroUno</td><td style="padding:8px 6px;color:var(--c-red)">$950</td><td style="padding:8px 6px;color:var(--c-muted)">—</td><td style="padding:8px 6px;color:var(--c-muted)">—</td><td style="padding:8px 12px"><span class="status-pill err">Fallido</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SOPORTE VIVO -->
+    <div class="page" id="page-soporte">
+      <div class="page-content">
+        <div class="filter-bar">
+          <label>Filtrar:</label>
+          <select><option>Prioridad</option><option>Crítica</option><option>Alta</option><option>Media</option></select>
+          <select><option>Tipo</option><option>Disputa</option><option>Reembolso</option><option>Bug</option></select>
+          <select><option>Estado</option><option>Nuevo</option><option>En revisión</option><option>Resuelto</option></select>
+          <button class="btn-sm" onclick="sendPrompt('Dame recomendaciones para resolver los tickets de soporte más urgentes de PRONTO')">Analizar con IA ↗</button>
+        </div>
+        <div class="section-title">Bandeja operativa · 34 tickets</div>
+        <div class="alerts-list" style="margin-bottom:10px">
+          <div class="alert-row critical"><div class="alert-dot"></div><div><div class="alert-title">4 casos vencidos por SLA · escalación inmediata</div><div class="alert-msg">D-0083, D-0081, TKT-0312 y TKT-0298 superaron tiempo comprometido.</div></div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div class="ticket-row critical"><div><div class="task-badge critical">Crítica</div><div class="ticket-num">D-0089</div></div><div class="ticket-body"><div class="ticket-title">Disputa · eléctrico · $3,200 · evidencia faltante</div><div class="ticket-sub">user_9823 vs EléctricistaRP · SRV-4421 · 2 días · SLA vencido</div><div class="ticket-actions"><span class="tact primary">Solicitar evidencia</span><span class="tact">Resolver disputa</span><span class="tact">Escalar</span><span class="tact">Agregar nota</span></div></div><span class="status-pill hold" style="flex-shrink:0">En revisión</span></div>
+          <div class="ticket-row critical"><div><div class="task-badge critical">Crítica</div><div class="ticket-num">TKT-0312</div></div><div class="ticket-body"><div class="ticket-title">Payout fallido · $2,850 · Clabe inválida</div><div class="ticket-sub">P-1042 · 3 días · SLA vencido</div><div class="ticket-actions"><span class="tact primary">Liberar pago</span><span class="tact">Escalar</span><span class="tact">Agregar nota</span></div></div><span class="status-pill err" style="flex-shrink:0">Nuevo</span></div>
+          <div class="ticket-row high"><div><div class="task-badge high">Alta</div><div class="ticket-num">D-0091</div></div><div class="ticket-body"><div class="ticket-title">Disputa · plomería · $1,500 · reembolso solicitado</div><div class="ticket-sub">user_7041 · SRV-4380 · 18h</div><div class="ticket-actions"><span class="tact primary">Iniciar reembolso</span><span class="tact">Solicitar evidencia</span><span class="tact">Agregar nota</span></div></div><span class="status-pill warn" style="flex-shrink:0">Esp. proveedor</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DINERO -->
+    <div class="page" id="page-dinero">
+      <div class="page-content">
+        <div class="section-title">KPIs financieros · mes actual</div>
+        <div class="money-kpi-grid">
+          <div class="money-kpi"><div class="lbl">GMV total (mes)</div><div class="val">$312,850</div></div>
+          <div class="money-kpi"><div class="lbl">GMV hoy</div><div class="val">$48,320</div></div>
+          <div class="money-kpi"><div class="lbl">Revenue PRONTO</div><div class="val green">$46,928</div></div>
+          <div class="money-kpi"><div class="lbl">Comisión prom.</div><div class="val">15%</div></div>
+          <div class="money-kpi"><div class="lbl">Ticket promedio</div><div class="val">$543</div></div>
+          <div class="money-kpi"><div class="lbl">Dinero retenido</div><div class="val orange">$21,400</div></div>
+          <div class="money-kpi"><div class="lbl">Retenido +48h</div><div class="val red">$12,350</div></div>
+          <div class="money-kpi"><div class="lbl">Payouts liberados</div><div class="val green">$198,320</div></div>
+          <div class="money-kpi"><div class="lbl">Payouts fallidos</div><div class="val red">3 · $7,610</div></div>
+          <div class="money-kpi"><div class="lbl">Reembolsos</div><div class="val red">$4,180</div></div>
+          <div class="money-kpi"><div class="lbl">Pagos fallidos</div><div class="val red">7</div></div>
+          <div class="money-kpi"><div class="lbl">En disputa</div><div class="val orange">$8,330</div></div>
+        </div>
+        <div class="two-col">
+          <div class="panel"><div class="panel-title">Pagos retenidos</div><table class="mini-table"><thead><tr><th>ID Pago</th><th>Monto</th><th>Tiempo</th></tr></thead><tbody><tr><td style="font-family:var(--font-mono);font-size:10px;color:var(--c-muted)">PMT-8820</td><td>$3,200</td><td><span class="status-pill err">2 días</span></td></tr><tr><td style="font-family:var(--font-mono);font-size:10px;color:var(--c-muted)">PMT-8812</td><td>$1,500</td><td><span class="status-pill warn">18h</span></td></tr><tr><td style="font-family:var(--font-mono);font-size:10px;color:var(--c-muted)">PMT-8805</td><td>$7,650</td><td><span class="status-pill err">5 días</span></td></tr><tr><td style="font-family:var(--font-mono);font-size:10px;color:var(--c-muted)">PMT-8799</td><td>$5,240</td><td><span class="status-pill err">4 días</span></td></tr></tbody></table></div>
+          <div class="panel"><div class="panel-title">Payouts fallidos</div><table class="mini-table"><thead><tr><th>Proveedor</th><th>Monto</th><th>Motivo</th></tr></thead><tbody><tr><td>P-1042</td><td>$2,850</td><td><span class="status-pill err">Clabe inválida</span></td></tr><tr><td>P-1089</td><td>$3,100</td><td><span class="status-pill err">Cta. bloqueada</span></td></tr><tr><td>P-1103</td><td>$1,660</td><td><span class="status-pill warn">Timeout SPEI</span></td></tr></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MARKETPLACE -->
+    <div class="page" id="page-marketplace">
+      <div class="page-content">
+        <div class="section-title">Oferta y demanda</div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">Clientes activos</div><div class="kpi-value">1,840</div></div>
+          <div class="kpi"><div class="kpi-label">Nuevos hoy</div><div class="kpi-value green">23</div></div>
+          <div class="kpi"><div class="kpi-label">Proveedores activos</div><div class="kpi-value">203</div></div>
+          <div class="kpi"><div class="kpi-label">Disponibles ahora</div><div class="kpi-value green">87</div></div>
+          <div class="kpi"><div class="kpi-label">Pendientes verificar</div><div class="kpi-value orange">14</div></div>
+          <div class="kpi"><div class="kpi-label">Suspendidos</div><div class="kpi-value red">3</div></div>
+          <div class="kpi"><div class="kpi-label">T. matching prom.</div><div class="kpi-value">8.2m</div></div>
+          <div class="kpi"><div class="kpi-label">Clientes recurrentes</div><div class="kpi-value">34%</div></div>
+        </div>
+        <div class="two-col">
+          <div class="panel"><div class="panel-title">Demanda por zona · hoy</div>
+            <div class="zone-row"><span class="zone-name">Cuauhtémoc</span><div class="zone-bar-wrap"><div class="progress-bar"><div style="width:88%"></div></div></div><span class="zone-count">34</span></div>
+            <div class="zone-row"><span class="zone-name">Iztapalapa</span><div class="zone-bar-wrap"><div class="progress-bar"><div style="width:72%"></div></div></div><span class="zone-count">28</span></div>
+            <div class="zone-row"><span class="zone-name">Benito Juárez</span><div class="zone-bar-wrap"><div class="progress-bar"><div style="width:60%"></div></div></div><span class="zone-count">23</span></div>
+            <div class="zone-row"><span class="zone-name">Ecatepec</span><div class="zone-bar-wrap"><div class="progress-bar"><div style="width:45%"></div></div></div><span class="zone-count">17</span></div>
+            <div class="zone-row"><span class="zone-name">Tlalpan</span><div class="zone-bar-wrap"><div class="progress-bar"><div style="width:28%"></div></div></div><span class="zone-count">11</span></div>
+          </div>
+          <div class="panel"><div class="panel-title">Categorías · cancelación y disputas</div><table class="mini-table"><thead><tr><th>Categoría</th><th>Solicitudes</th><th>Cancelación</th><th>Disputas</th></tr></thead><tbody><tr><td>Plomería</td><td>41</td><td><span class="status-pill err">31%</span></td><td class="muted">9%</td></tr><tr><td>Eléctrico</td><td>38</td><td class="muted">14%</td><td><span class="status-pill warn">11%</span></td></tr><tr><td>Pintura</td><td>22</td><td class="muted">10%</td><td class="muted">5%</td></tr><tr><td>Jardinería</td><td>14</td><td class="muted">8%</td><td class="muted">2%</td></tr><tr><td>Cerrajería</td><td>12</td><td class="muted">6%</td><td class="muted">3%</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SALUD APP -->
+    <div class="page" id="page-salud">
+      <div class="page-content">
+        <div class="section-title">Estado técnico · últimas 24h</div>
+        <div class="h-kpi-grid">
+          <div class="h-kpi"><div class="lbl">Errores críticos</div><div class="val err">3</div></div>
+          <div class="h-kpi"><div class="lbl">Crashes</div><div class="val warn">7</div></div>
+          <div class="h-kpi"><div class="lbl">Usuarios afectados</div><div class="val warn">21</div></div>
+          <div class="h-kpi"><div class="lbl">Errores de pago</div><div class="val warn">7</div></div>
+          <div class="h-kpi"><div class="lbl">Errores Storage</div><div class="val err">5</div></div>
+          <div class="h-kpi"><div class="lbl">Errores Firestore</div><div class="val ok">0</div></div>
+          <div class="h-kpi"><div class="lbl">Webhooks fallidos</div><div class="val warn">3</div></div>
+          <div class="h-kpi"><div class="lbl">Push notifications</div><div class="val ok">OK</div></div>
+        </div>
+        <div class="section-title" style="margin-top:4px">Log de errores</div>
+        <div class="error-row critical"><span class="error-sev critical">Crítico</span><div class="error-body"><div class="error-msg">storage/unknown · upload-evidence failed · 503</div><div class="error-meta">Módulo: storage-evidence · SRV-4421, SRV-4380 · iOS 17.4 / Android 14 · v2.4.1 · 6 afectados · Hace 5h</div></div></div>
+        <div class="error-row critical"><span class="error-sev critical">Crítico</span><div class="error-body"><div class="error-msg">payment/checkout · stripe-capture timeout · 408</div><div class="error-meta">Módulo: checkout-payment · PMT-8817, PMT-8801 · Android 13 · v2.4.1 · 7 afectados · Hace 3h</div></div></div>
+        <div class="error-row critical"><span class="error-sev critical">Crítico</span><div class="error-body"><div class="error-msg">spei/payout · clabe-validation-error · P-1042</div><div class="error-meta">Módulo: payout-spei · ProviderID: P-1042 · Servidor · Hace 3 días</div></div></div>
+        <div class="error-row high"><span class="error-sev high">Alto</span><div class="error-body"><div class="error-msg">functions/matching · timeout after 30s · no-provider-found</div><div class="error-meta">Módulo: matching-engine · 7 solicitudes afectadas · Servidor · Hace 2h</div></div></div>
+        <div class="error-row high"><span class="error-sev high">Alto</span><div class="error-body"><div class="error-msg">stripe/webhook · signature-mismatch · payment_intent.succeeded</div><div class="error-meta">Módulo: stripe-webhooks · 3 webhooks fallidos · Servidor · Hace 6h</div></div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const pageTitles={home:'Founder home',soporte:'Soporte vivo',dinero:'Dinero',marketplace:'Marketplace',salud:'Salud app'};
+
+function switchPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const p=document.getElementById('page-'+id);
+  if(p)p.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+id+"'")){n.classList.add('active')}
+  });
+  document.getElementById('page-title').textContent=pageTitles[id]||id;
+}
+
+function switchInner(id){
+  document.querySelectorAll('.inner-view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.inner-tab').forEach(t=>t.classList.remove('active'));
+  const v=document.getElementById('inner-'+id);
+  if(v)v.classList.add('active');
+  document.querySelectorAll('.inner-tab').forEach(t=>{
+    if(t.getAttribute('onclick')&&t.getAttribute('onclick').includes("'"+id+"'")){t.classList.add('active')}
+  });
+}
+</script>
